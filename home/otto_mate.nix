@@ -10,6 +10,8 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ package ];
 
+    programs.zsh.shellAliases.otto = "opencode mini --agent otto-mate --model github-copilot/claude-sonnet-5.5";
+
     xdg.configFile."opencode/agents" = {
       source = "${shared}/agents";
       recursive = true;
