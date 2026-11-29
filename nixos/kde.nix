@@ -46,6 +46,7 @@ in {
 
       services.desktopManager.plasma6.enable = true;
       environment.plasma6.excludePackages = [ pkgs.kdePackages.baloo ];
+      programs.kde-pim.enable = false;
     }
 
     (lib.mkIf (cfg.secretService == "gnome-keyring") {
