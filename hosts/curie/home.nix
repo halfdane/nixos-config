@@ -72,6 +72,7 @@ in
   ];
 
   programs.opencode.cli.keybinds."agent.cycle" = "tab,shift+tab";
+  xdg.configFile."opencode/cli.json".force = true;
 
   # The locked Minerva path CLI module invokes tar, which looks up gzip via
   # PATH. Keep the activation working until the fixed Minerva revision lands.

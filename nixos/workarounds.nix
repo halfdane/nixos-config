@@ -18,14 +18,34 @@
   nixpkgs.overlays = [
     (final: prev: {
 
-      # WHAT         - adds kdePackages.komodo, built from pkgs/komodo/package.nix.
+      # WHAT         - adds kdePackages.komodo, built from upstream commit a911b5ad (pinned, not
+      #                touched by nix flake update). To bump: change rev, set hash = lib.fakeHash,
+      #                rebuild, paste the reported hash, adjust version.
       # WHY          - nixpkgs does not package KomoDo (KDE todo.txt manager).
-      # REMOVE WHEN  - nixpkgs has kdePackages.komodo. Then delete this entry and pkgs/komodo.
+      # REMOVE WHEN  - nixpkgs has kdePackages.komodo. Then delete this entry.
       # ADDED        - 2026-11-22
       kdePackages = lib.throwIf (prev.kdePackages ? komodo)
-        "workarounds: nixpkgs now has kdePackages.komodo - remove the komodo overlay and pkgs/komodo"
+        "workarounds: nixpkgs now has kdePackages.komodo - remove the komodo overlay"
         (prev.kdePackages.overrideScope (kfinal: _: {
-          komodo = kfinal.callPackage ../pkgs/komodo/package.nix { };
+          komodo = kfinal.mkKdeDerivation {
+            pname = "komodo";
+            version = "1.6.0-unstable-2026-11-21";
+
+            src = final.fetchFromGitLab {
+              domain = "invent.kde.org";
+              owner = "utilities";
+              repo = "komodo";
+              rev = "a911b5ad821a9423c7fa5def22bd71c2e3417c46";
+              hash = "sha256-jXMkk2gaxkXFq7+Jdq6xiOAA0fpZBNgsAWl4c10WEY4=";
+            };
+
+            meta = {
+              description = "Todo manager for the todo.txt specification";
+              homepage = "https://apps.kde.org/komodo/";
+              license = lib.licenses.gpl2Plus;
+              mainProgram = "komodo";
+            };
+          };
         }));
     })
   ];

@@ -14,6 +14,7 @@
     fetching = {
       url = "github:halfdane/fetching";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.fetching-cli.inputs.nixpkgs.follows = "nixpkgs";
     };
     ilias = {
       url = "github:halfdane/ilias";
