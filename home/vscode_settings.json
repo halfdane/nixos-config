@@ -19,5 +19,6 @@
     "diffEditor.renderSideBySide": false,
     "terminal.integrated.defaultProfile.linux": "zsh",
     "chat.viewSessions.orientation": "stacked",
-    "editor.wordWrap": "bounded"
+    "editor.wordWrap": "bounded",
+    "files.trimTrailingWhitespace": true
   }
