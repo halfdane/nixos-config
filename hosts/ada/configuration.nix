@@ -164,17 +164,19 @@
   };
 
   services.storagebox = {
-    enable = true;
-    mountpoint = "/mnt/storagebox";
-    sshKeyPath = config.age.secrets.hetzner_storage.path;
-    server     = "u564954.your-storagebox.de";
-    username   = "u564954";
-    # Services that read from / write to the mount. Ordered after the rclone
-    # mount so downloads never land on the local disk before it is live.
-    dependentServices = [
-      "sonarr" "radarr" "lidarr" "bazarr" "jellyfin"
-      "sabnzbd" "navidrome" "fetching"
-    ];
+    sftp = {
+      enable = true;
+      mountpoint = "/mnt/storagebox";
+      sshKeyPath = config.age.secrets.hetzner_storage.path;
+      server     = "u564954.your-storagebox.de";
+      username   = "u564954";
+      # Services that read from / write to the mount. Ordered after the rclone
+      # mount so downloads never land on the local disk before it is live.
+      dependentServices = [
+        "sonarr" "radarr" "lidarr" "bazarr" "jellyfin"
+        "sabnzbd" "navidrome" "fetching"
+      ];
+    };
   };
 
   services.paperless.enable = true;

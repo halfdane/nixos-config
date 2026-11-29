@@ -8,37 +8,50 @@ in
     secrets = {
       github-personal.file = "${inputs.secrets}/github-personal.age";
       github-work.file = "${inputs.secrets}/github-work.age";
+      hetzner_storage.file = "${inputs.secrets}/hetzner_storage.age";
     };
   };
 
-  # Dedicated alias so the otto-ec work key is selected by hostname, not by
-  # cwd/gitdir (Nix's flake-input git fetcher clones outside ~/work/, so the
-  # gitdir:~/work/** include below never applies to it).
-  programs.ssh.settings."github-otto-ec" = {
-    HostName = "github.com";
-    User = "git";
-    IdentityFile = config.age.secrets.github-work.path;
-    IdentitiesOnly = "yes";
+  programs.ssh = {
+    enable = true;
+
+    settings = {
+        "github.com" = {
+        User = "git";
+        IdentityFile = config.age.secrets.github-personal.path;
+        IdentitiesOnly = "yes";
+      };
+      "invent.kde.org" = {
+        User = "git";
+        IdentityFile = config.age.secrets.github-personal.path;
+        IdentitiesOnly = "yes";
+      };
+      storagebox = {
+        HostName = "u564954.your-storagebox.de";
+        Port = 23;
+        User = "u564954";
+        IdentityFile = "/run/user/1000/agenix/hetzner_storage";
+        IdentitiesOnly = "yes";
+        ForwardAgent = "no";
+      };
+      # Dedicated alias so the otto-ec work key is selected by hostname, not by
+      # cwd/gitdir (Nix's flake-input git fetcher clones outside ~/work/, so the
+      # gitdir:~/work/** include below never applies to it).
+      "github-otto-ec" = {
+        HostName = "github.com";
+        User = "git";
+        IdentityFile = config.age.secrets.github-work.path;
+        IdentitiesOnly = "yes";
+      };
+    };
   };
 
-  programs.ssh.settings = {
-      "github.com" = {
-      User = "git";
-      IdentityFile = config.age.secrets.github-personal.path;
-      IdentitiesOnly = "yes";
-    };
-    "invent.kde.org" = {
-      User = "git";
-      IdentityFile = config.age.secrets.github-personal.path;
-      IdentitiesOnly = "yes";
-    };
-  };
+
 
   programs.vscode.enable = true;
   programs.firefox.enable = true;
-  programs.ssh.enable = true;  
   programs.chromium.enable = true;
-  
+
   programs.plasma_hacking.enable = true;
   programs.plasma_hacking.aiUsageWidget = true;
   programs.plasma_hacking.komodoWidget = true;
@@ -64,8 +77,8 @@ in
     export PATH="${pkgs.gzip}/bin:$PATH"
   '';
 
-  home.packages = with pkgs; [ 
-    home-manager 
+  home.packages = with pkgs; [
+    home-manager
     kdePackages.kdeconnect-kde
     keepassxc
     libsecret

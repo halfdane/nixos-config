@@ -91,11 +91,13 @@
   };
 
   services.storagebox = {
-    enable = true;
-    mountpoint = "/mnt/storagebox";
-    sshKeyPath = config.age.secrets.hetzner_storage.path;
-    server     = "u564954.your-storagebox.de";
-    username   = "u564954";
+    sftp = {
+      enable = true;
+      mountpoint = "/mnt/storagebox";
+      sshKeyPath = config.age.secrets.hetzner_storage.path;
+      server     = "u564954.your-storagebox.de";
+      username   = "u564954";
+    };
   };
 
 }

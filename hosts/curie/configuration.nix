@@ -28,7 +28,6 @@
       owner = "${username}";
       mode = "600";
     };
-    hetzner_storage.file = "${inputs.secrets}/hetzner_storage.age";
     hetzner_synch_webdav.file = "${inputs.secrets}/hetzner_synch_webdav.age";
     # Needed so root (sudo nixos-rebuild) can authenticate to github-otto-ec when fetching flake inputs.
     github-work = {
@@ -109,7 +108,7 @@
 
   virtualisation.docker.enable = true;
   services.openssh.enable = true;
-  
+
   environment.sessionVariables.MOZ_GMP_PATH = [ "${pkgs.widevine-cdm-lacros}/gmp-widevinecdm/system-installed" ];
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
   environment.systemPackages = with pkgs; [
@@ -148,17 +147,9 @@
   '';
 
   services.storagebox = {
-    enable = true;
-    mountpoint = "/mnt/storagebox";
-    sshKeyPath = config.age.secrets.hetzner_storage.path;
-    server     = "u564954.your-storagebox.de";
-    username   = "u564954";
-    # Enable the loopback RC API so scripts/transcode-oversized can wait for
-    # VFS write-back uploads to finish between files.
-    rc.enable = true;
     # The company VPN blocks SFTP to the Storage Box but passes WebDAV. The
-    # keepass file lives in synch/, so it is mounted over WebDAV as well.
-    synch = {
+    # keepass file lives in synch/, so it is mounted over WebDAV.
+    webdav = {
       enable = true;
       username = "u564954-sub1";
       passwordFile = config.age.secrets.hetzner_synch_webdav.path;
