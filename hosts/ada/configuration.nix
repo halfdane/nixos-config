@@ -15,7 +15,7 @@
     ./prometheus.nix
     ./paperless.nix
   ];
-  
+
   services.qemuGuest.enable = true;
 
   boot.initrd.availableKernelModules = [ "virtio_scsi" "virtio_blk" "virtio_pci" "ata_piix" ];
@@ -84,7 +84,7 @@
   # Enable SSH — accessible only through the WireGuard tunnel (wg-server is a
   # trusted interface, so no explicit firewall port is opened). Deliberately
   # NOT exposed on the public interface.
-  # Recovery path if WireGuard config breaks: 
+  # Recovery path if WireGuard config breaks:
   # - netcup KVM rescue console and:
   #   sudo nix-env -p /nix/var/nix/profiles/system --rollback
   #   sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch
@@ -146,20 +146,6 @@
       default = true;
       rejectSSL = true;
       locations."/".return = "444";
-    };
-  };
-
-  services.nginx.virtualHosts."timer.micasaestu.casa" = {
-    useACMEHost = "micasaestu.casa";
-    forceSSL = true;
-    root = pkgs.fetchFromGitHub {
-      owner = "halfdane";
-      repo = "prog_timer";
-      rev = "1d9f39bb90382590b03e1e452516836906e0bc1a";
-      hash = "sha256-j9pPmZJ/bkzqvjHLpTRH6GpEg/aNpdWqgrJ3vYWf08Y=";
-    };
-    locations."/" = {
-      index = "progressive-timer.html";
     };
   };
 
