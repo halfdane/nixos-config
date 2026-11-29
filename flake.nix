@@ -41,7 +41,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    agenix.url = "github:ryantm/agenix";
+    agenix = {
+      url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixos-aarch64-widevine.url = "github:epetousis/nixos-aarch64-widevine";
     nixarr = {
       url = "github:nix-media-server/nixarr";
@@ -75,8 +78,8 @@
     };
   };
 
-  outputs = inputs@{ self, nixpkgs, home-manager, nixos-aarch64-widevine, 
-                      disko, agenix, plasma-manager, fetching, 
+  outputs = inputs@{ self, nixpkgs, home-manager, nixos-aarch64-widevine,
+                      disko, agenix, plasma-manager, fetching,
                       ilias, nixarr, minerva_owl_setup, ... }:
     let
       nixosModules =
