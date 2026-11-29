@@ -71,6 +71,8 @@ in
     "litellm"
   ];
 
+  programs.opencode.cli.keybinds."agent.cycle" = "tab,shift+tab";
+
   # The locked Minerva path CLI module invokes tar, which looks up gzip via
   # PATH. Keep the activation working until the fixed Minerva revision lands.
   home.activation.pathCliGzip = lib.hm.dag.entryBefore [ "pathCli" ] ''
