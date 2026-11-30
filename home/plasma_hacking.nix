@@ -84,9 +84,6 @@ in
       kwin.virtualDesktops.number = 6;
       kwin.virtualDesktops.rows = 2;
 
-      # Note: Secret Service / KWallet configuration lives in home/kde_secrets.nix,
-      # driven by the system-level services.kde.secretService toggle.
-
       # ---------------------
       # SHORTCUTS
       # ---------------------
