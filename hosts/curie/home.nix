@@ -34,9 +34,7 @@ in
         IdentitiesOnly = "yes";
         ForwardAgent = "no";
       };
-      # Dedicated alias so the otto-ec work key is selected by hostname, not by
-      # cwd/gitdir (Nix's flake-input git fetcher clones outside ~/work/, so the
-      # gitdir:~/work/** include below never applies to it).
+      # Dedicated alias so the otto-ec work key can be selected by hostname
       "github-otto-ec" = {
         HostName = "github.com";
         User = "git";
@@ -99,6 +97,9 @@ in
       user.email = gitId.personal.email;
       init.defaultBranch = "main";
       push.autoSetupRemote = true;
+
+      url."git@github-otto-ec:otto-ec/".insteadOf = [ "git@github.com:otto-ec/" "https://github.com/otto-ec/" ];
+
       # Absolute store path only (no -i/identity here) so non-interactive
       # contexts (home-manager activation, systemd units, cron - anything
       # without openssh on PATH) can still spawn ssh at all. Identity/key
@@ -115,10 +116,6 @@ in
       contents = {
         user.name = gitId.work.name;
         user.email = gitId.work.email;
-        # Absolute store path, not bare `ssh`: non-interactive contexts
-        # (home-manager activation, systemd units, cron) don't reliably
-        # inherit a PATH containing openssh.
-        core.sshCommand = "${pkgs.openssh}/bin/ssh -i ${config.age.secrets.github-work.path} -o IdentitiesOnly=yes";
       };
     }];
   };
