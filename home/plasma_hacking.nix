@@ -11,6 +11,12 @@ in
       description = "Number of KDE virtual desktops to configure.";
       example = 4;
     };
+    pinnedLaunchers = lib.mkOption {
+      type = lib.types.nullOr (lib.types.listOf lib.types.str);
+      default = null;
+      description = "Launchers pinned to the task manager. Null keeps the Plasma defaults.";
+      example = [ "preferred://browser" "applications:org.jellyfin.JellyfinDesktop.desktop" ];
+    };
     aiUsageWidget = lib.mkEnableOption "the ai-usage-widget plasmoid in the panel, left of the system tray";
     komodoWidget = lib.mkEnableOption "the KomoDo plasmoid in the panel, left of the system tray";
   };
@@ -156,6 +162,8 @@ in
               iconTasks = {
                 iconsOnly = false;
                 appearance.rows.multirowView = "lowSpace";
+              } // lib.optionalAttrs (cfg.pinnedLaunchers != null) {
+                launchers = cfg.pinnedLaunchers;
               };
             }
           ]

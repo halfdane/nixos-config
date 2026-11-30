@@ -46,16 +46,19 @@ in
     };
   };
 
-
-
   programs.vscode.enable = true;
   programs.firefox.enable = true;
   programs.chromium.enable = true;
 
+  programs.plasma.enable = true;
   programs.plasma_hacking.enable = true;
   programs.plasma_hacking.aiUsageWidget = true;
   programs.plasma_hacking.komodoWidget = true;
-  programs.plasma.enable = true;
+  programs.plasma_hacking.pinnedLaunchers = [
+    "applications:systemsettings.desktop"
+    "preferred://filemanager"
+    "preferred://browser"
+  ];
 
   programs.agents.enable = true;
   programs.lazyvim.enable = true;
