@@ -37,7 +37,7 @@ tasks:
         msg: "Target [{{.TARGET}}] is not in the list of allowed targets: [{{.ALLOWED_TARGETS}}]"
     cmds:
       - echo "    🚀 Deploying flake .#{{.TARGET}} to host {{.TARGET_HOST}}..."
-      - cmd: sudo {{.NIX_REBUILD_CMD}}
+      - cmd: '{{.NIX_REBUILD_CMD}} --sudo'
         if: '{{eq .TARGET_HOST .HOSTNAME}}'
       - cmd: '{{.NIX_REBUILD_CMD}} --target-host "{{.TARGET_HOST}}" --build-host "{{.TARGET_HOST}}" --sudo'
         if: '{{ne .TARGET_HOST .HOSTNAME}}'
