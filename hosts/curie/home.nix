@@ -71,6 +71,9 @@ in
     "github-copilot"
     "litellm"
   ];
+  programs.opencode.settings.permission.external_directory = lib.mkForce {
+    "*" = "ask";
+  };
 
   programs.opencode.cli.keybinds."agent.cycle" = "tab,shift+tab";
   xdg.configFile."opencode/cli.json".force = true;
