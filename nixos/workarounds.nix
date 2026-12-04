@@ -18,7 +18,7 @@
   nixpkgs.overlays = [
     (final: prev: {
 
-      # WHAT         - adds kdePackages.komodo, built from upstream commit a911b5ad (pinned, not
+      # WHAT         - adds kdePackages.komodo, built from upstream commit a62b1ab3 (pinned, not
       #                touched by nix flake update). To bump: change rev, set hash = lib.fakeHash,
       #                rebuild, paste the reported hash, adjust version.
       # WHY          - nixpkgs does not package KomoDo (KDE todo.txt manager).
@@ -29,14 +29,14 @@
         (prev.kdePackages.overrideScope (kfinal: _: {
           komodo = kfinal.mkKdeDerivation {
             pname = "komodo";
-            version = "1.6.0-unstable-2026-11-21";
+            version = "1.6.0-unstable-2026-12-03";
 
             src = final.fetchFromGitLab {
               domain = "invent.kde.org";
               owner = "utilities";
               repo = "komodo";
-              rev = "a911b5ad821a9423c7fa5def22bd71c2e3417c46";
-              hash = "sha256-jXMkk2gaxkXFq7+Jdq6xiOAA0fpZBNgsAWl4c10WEY4=";
+              rev = "a62b1ab3ea748ad5fc4db39204c9a3986e0af2fe";
+              hash = "sha256-Law9F0eGjjTkmdDD5CbdPyfD/LEEKtN93+0HgTSyjVc=";
             };
 
             meta = {
