@@ -44,6 +44,9 @@ in
     };
   };
 
+  programs.zsh.shellAliases.nix = "cd ~/nixos-config";
+
+
   programs.vscode.enable = true;
   programs.firefox.enable = true;
   programs.chromium.enable = true;
