@@ -49,7 +49,6 @@
   };
   services.kde = {
     enable = true;
-    autoLogin = "${username}";
   };
   services.macos_keys.enable = true;
   services.teamviewer.enable = true;

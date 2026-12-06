@@ -58,7 +58,7 @@ in
         kscreenlockerrc.Daemon.Timeout = 0;
         ksmserverrc.General.confirmLogout = false;
         ksmserverrc.General.loginMode = "emptySession";
-        kwalletrc.Wallet."Default Wallet" = "Default";
+        kwalletrc.Wallet."Default Wallet" = "kdewallet";
         kwinrc.Effect-zoom.PointerAxisGestureModifiers = "Meta";
       };
 
