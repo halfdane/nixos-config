@@ -77,9 +77,9 @@ in
   programs.opencode.settings.permission.external_directory = lib.mkForce {
     "*" = "ask";
   };
-
   programs.opencode.cli.keybinds."agent.cycle" = "tab,shift+tab";
   xdg.configFile."opencode/cli.json".force = true;
+  programs.opencode.settings.model = "github-copilot/claude-sonnet-5.5";
 
   # The locked Minerva path CLI module invokes tar, which looks up gzip via
   # PATH. Keep the activation working until the fixed Minerva revision lands.
