@@ -119,7 +119,6 @@
     file
     ffmpeg
     openssl
-    element-desktop
   ];
   programs.git = {
     enable = true;
