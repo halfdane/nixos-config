@@ -44,7 +44,7 @@ in
     };
   };
 
-  programs.zsh.shellAliases.nix = "cd ~/nixos-config";
+  programs.zsh.shellAliases.n = "cd ~/nixos-config";
 
 
   programs.vscode.enable = true;
@@ -64,9 +64,13 @@ in
   programs.agents.enable = true;
   programs.lazyvim.enable = true;
   programs.fonts.enable = true;
-  programs.todo.enable = true;
+  programs.todo = {
+    enable = true;
+    directory = "${config.home.homeDirectory}/todo";
+  };
   programs.komodo.enable = true;
   programs.otto_mate.enable = true;
+  programs.backpass.enable = true;
   programs.minerva.enable = true;
   programs.minerva.updateNotifier.enable = true;
 
