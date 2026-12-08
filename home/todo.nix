@@ -25,7 +25,7 @@ in
     directory = lib.mkOption {
       type = lib.types.str;
       default = "${config.home.homeDirectory}/utm/todo";
-      description = "Directory that holds todo.txt, inbox.txt and done.txt.";
+      description = "Directory that holds todo.txt and done.txt.";
     };
   };
 

@@ -77,7 +77,5 @@ else
     todo_line=${todo_line% | }
 fi
 
-inbox_count=$(read_todo_file inbox.txt | grep -c '[^[:space:]]')
-
 echo "todo: $todo_line"
-echo "inbox: ${inbox_count}   last extraction: $(describe_last_extraction)"
+echo "last extraction: $(describe_last_extraction)"

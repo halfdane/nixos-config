@@ -6,7 +6,7 @@ addon=$script_dir/otto-mate.sh
 guide=$script_dir/otto-mate-guide.md
 wrapper=$script_dir/todo-wrapper.sh
 
-for constant in PRUNE_AFTER_DAYS MAX_SINCE_DAYS; do
+for constant in MAX_SINCE_DAYS; do
     eval "$(grep "^$constant=" "$addon")"
 done
 
@@ -63,10 +63,6 @@ todo() {
     TODOTXT_CFG_FILE=$config todo.sh "$@"
 }
 
-days_ago() {
-    date -d "$1 days ago" +%F
-}
-
 assert_near_epoch() {
     local actual_epoch
     actual_epoch=$(date -u -d "$2" +%s)
@@ -101,20 +97,20 @@ assert_equals "since prints ISO 8601 UTC" \
 new_case
 todo otto-mate add "Plain item +retro url:https://example.com/a" > /dev/null
 assert_equals "add appends a valid line and adds the date" \
-    "$(cat "$todo_dir/inbox.txt")" "$(date +%F) Plain item +retro url:https://example.com/a"
+    "$(cat "$todo_dir/todo.txt")" "$(date +%F) Plain item +retro url:https://example.com/a"
 
 new_case
 todo otto-mate add "(B) Prio item" > /dev/null
-assert_equals "add keeps the priority" "$(cat "$todo_dir/inbox.txt")" "(B) $(date +%F) Prio item"
+assert_equals "add keeps the priority" "$(cat "$todo_dir/todo.txt")" "(B) $(date +%F) Prio item"
 
 new_case
 todo otto-mate add "(B) 2026-11-01 Dated item" > /dev/null
-assert_equals "add keeps an existing date" "$(cat "$todo_dir/inbox.txt")" "(B) 2026-11-01 Dated item"
+assert_equals "add keeps an existing date" "$(cat "$todo_dir/todo.txt")" "(B) 2026-11-01 Dated item"
 
 new_case
-printf 'first' > "$todo_dir/inbox.txt"
+printf 'first' > "$todo_dir/todo.txt"
 todo otto-mate add "Second" > /dev/null
-assert_equals "add keeps existing lines apart" "$(sed -n 1p "$todo_dir/inbox.txt")" "first"
+assert_equals "add keeps existing lines apart" "$(sed -n 1p "$todo_dir/todo.txt")" "first"
 
 new_case
 assert_fails "add rejects an empty line" todo otto-mate add ""
@@ -124,10 +120,10 @@ assert_fails "add rejects a priority without text" todo otto-mate add "(A)"
 assert_fails "add rejects a date without text" todo otto-mate add "2026-11-18"
 assert_fails "add rejects a multi-line value" todo otto-mate add $'one\ntwo'
 assert_fails "add rejects no argument" todo otto-mate add
-assert_equals "rejected lines write nothing" "$([[ -e $todo_dir/inbox.txt ]] && echo exists)" ""
+assert_equals "rejected lines write nothing" "$(cat "$todo_dir/todo.txt" 2> /dev/null)" ""
 
 new_case
-mkdir "$todo_dir/inbox.txt"
+mkdir "$todo_dir/todo.txt"
 failed_add_output=$(todo otto-mate add "Unwritable" 2>&1)
 failed_add_status=$?
 assert_equals "add exits non-zero when the write fails" "$((failed_add_status != 0))" "1"
@@ -135,22 +131,28 @@ assert_equals "add prints no added line when the write fails" \
     "$(printf '%s\n' "$failed_add_output" | grep -c '^added:')" "0"
 
 new_case
-{
-    printf '%s Old item\n' "$(days_ago $((PRUNE_AFTER_DAYS + 1)))"
-    printf '(A) %s Old prio item\n' "$(days_ago $((PRUNE_AFTER_DAYS + 3)))"
-    printf '%s Recent item\n' "$(days_ago $((PRUNE_AFTER_DAYS - 1)))"
-    printf '%s Boundary item\n' "$(days_ago "$PRUNE_AFTER_DAYS")"
-    printf 'Undated item\n'
-} > "$todo_dir/inbox.txt"
-todo otto-mate finish > /dev/null
-assert_equals "finish prunes old lines and keeps recent, boundary and undated lines" \
-    "$(cat "$todo_dir/inbox.txt")" \
-    "$(printf '%s Recent item\n%s Boundary item\nUndated item' "$(days_ago $((PRUNE_AFTER_DAYS - 1)))" "$(days_ago "$PRUNE_AFTER_DAYS")")"
-assert_succeeds "finish touches .last-extraction" test -e "$todo_dir/.last-extraction"
+printf '2026-11-01 Same text\n' > "$todo_dir/todo.txt"
+duplicate_output=$(todo otto-mate add "Same text" 2>&1)
+assert_equals "add warns about an item with the same text" \
+    "$(printf '%s\n' "$duplicate_output" | grep -c 'warning: similar item exists as 1')" "1"
+assert_equals "add still adds an item with the same text" "$(wc -l < "$todo_dir/todo.txt")" "2"
+
+new_case
+printf '(A) 2026-11-01 Other text url:https://example.com/a\n' > "$todo_dir/todo.txt"
+duplicate_output=$(todo otto-mate add "New text url:https://example.com/a" 2>&1)
+assert_equals "add warns about an item with the same url" \
+    "$(printf '%s\n' "$duplicate_output" | grep -c 'warning: similar item exists as 1')" "1"
+assert_equals "add still adds an item with the same url" "$(wc -l < "$todo_dir/todo.txt")" "2"
+
+new_case
+printf 'x 2026-11-01 Same text\nOther text\n' > "$todo_dir/todo.txt"
+unrelated_output=$(todo otto-mate add "Same text" 2>&1)
+assert_equals "add does not warn about done or different items" \
+    "$(printf '%s\n' "$unrelated_output" | grep -c 'warning')" "0"
 
 new_case
 assert_succeeds "finish works without an inbox" todo otto-mate finish
-assert_succeeds "finish creates .last-extraction without an inbox" test -e "$todo_dir/.last-extraction"
+assert_succeeds "finish creates .last-extraction" test -e "$todo_dir/.last-extraction"
 
 new_case
 touch -d "3 days ago" "$todo_dir/.last-extraction"
@@ -159,41 +161,9 @@ assert_equals "finish refreshes .last-extraction" \
     "$(find "$todo_dir/.last-extraction" -mmin -1 | wc -l)" "1"
 
 new_case
-printf 'one\ntwo\nthree\n' > "$todo_dir/inbox.txt"
-assert_equals "inbox prints numbered lines" "$(todo otto-mate inbox)" "$(printf '1 one\n2 two\n3 three')"
-assert_equals "inbox works from any directory" "$(cd / && todo otto-mate inbox | head -n 1)" "1 one"
-
-new_case
-printf 'one\n\nthree\n' > "$todo_dir/inbox.txt"
-assert_equals "inbox skips blank lines and keeps numbers" "$(todo otto-mate inbox)" "$(printf '1 one\n3 three')"
-
-new_case
-assert_equals "inbox without a file prints nothing" "$(todo otto-mate inbox)" ""
-assert_succeeds "inbox without a file succeeds" todo otto-mate inbox
-
-new_case
-printf 'one\ntwo\nthree\n' > "$todo_dir/inbox.txt"
-printf 'open\n' > "$todo_dir/todo.txt"
-todo otto-mate accept 2 > /dev/null
-assert_equals "accept appends line to todo.txt" "$(cat "$todo_dir/todo.txt")" "$(printf 'open\ntwo')"
-assert_equals "accept leaves a blank line in inbox.txt" "$(cat "$todo_dir/inbox.txt")" "$(printf 'one\n\nthree')"
-
-new_case
-printf 'one\n' > "$todo_dir/inbox.txt"
-: > "$todo_dir/todo.txt"
-assert_fails "accept rejects a missing line number" todo otto-mate accept 5
-assert_fails "accept rejects a non-number" todo otto-mate accept abc
-assert_fails "accept rejects no argument" todo otto-mate accept
-assert_equals "failed accept changes nothing" "$(cat "$todo_dir/inbox.txt")|$(cat "$todo_dir/todo.txt")" "one|"
-
-new_case
-printf 'one\ntwo\nthree\n' > "$todo_dir/inbox.txt"
-printf 'open\n' > "$todo_dir/todo.txt"
-todo otto-mate reject 2 > /dev/null
-assert_equals "reject deletes line from inbox.txt" "$(cat "$todo_dir/inbox.txt")" "$(printf 'one\n\nthree')"
-assert_equals "reject leaves todo.txt alone" "$(cat "$todo_dir/todo.txt")" "open"
-assert_fails "reject rejects a missing line number" todo otto-mate reject 9
-assert_fails "reject rejects a non-number" todo otto-mate reject abc
+printf 'Keep me\n' > "$todo_dir/todo.txt"
+todo otto-mate finish > /dev/null
+assert_equals "finish leaves todo.txt alone" "$(cat "$todo_dir/todo.txt")" "Keep me"
 
 new_case
 printf 'Open item +retro\n' > "$todo_dir/todo.txt"

@@ -35,24 +35,10 @@ Do not run it after a failed pass.
 
 - The item text keeps the language of the source message.
 - Put the link to the source message into `url:`.
-- `todo otto-mate add` appends the line to the inbox.
+- `todo otto-mate add` adds the line to the open items with `todo add`.
 It rejects empty lines and done lines.
 It keeps a leading priority.
-- `todo otto-mate finish` removes inbox lines that are older than 7 days.
-It keeps lines without a creation date.
-It records the time of this successful extraction for `todo otto-mate since`.
-- Do not compare candidates with existing lines.
-A run that overlaps an earlier run can add a duplicate.
-The user drops duplicates during the review.
-
-## For the user
-
-Review the inbox with these commands.
-
-- `todo otto-mate inbox` prints the candidates that wait for review.
-Each line starts with its number `N`.
-- `todo otto-mate accept N` moves candidate `N` to the open items.
-- `todo otto-mate reject N` deletes candidate `N`.
-
-The numbers of the other candidates stay the same after `accept` or `reject`.
-`todo otto-mate inbox` skips the blank line that remains in place of a moved or deleted candidate.
+- `todo otto-mate add` never rejects a duplicate.
+It prints a warning when an open item has the same text or the same `url:`.
+Tell the user about the warning.
+- `todo otto-mate finish` records the time of this successful extraction for `todo otto-mate since`.

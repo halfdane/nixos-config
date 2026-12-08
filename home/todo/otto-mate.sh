@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-PRUNE_AFTER_DAYS=7
 MAX_SINCE_DAYS=7
 
 fail() {
@@ -14,9 +13,6 @@ usage() {
     otto-mate since
     otto-mate add "LINE"
     otto-mate finish
-    otto-mate inbox
-    otto-mate accept N
-    otto-mate reject N
 EOF
 }
 
@@ -49,43 +45,46 @@ add_candidate() {
     fi
     [[ -n $text ]] || fail "line has no text"
     entry="$priority$date $text"
-    local inbox=$todo_dir/inbox.txt
-    if [[ -s $inbox && -n $(tail -c1 "$inbox") ]]; then
-        echo >> "$inbox" || fail "cannot write $inbox"
-    fi
-    printf '%s\n' "$entry" >> "$inbox" || fail "cannot write $inbox"
+    warn_about_similar_items "$text"
+    "${TODO_FULL_SH:?TODO_FULL_SH is not set}" -T add "$entry" > /dev/null
+    grep -qxF -- "$entry" "$todo_dir/todo.txt" 2> /dev/null || fail "cannot add the item"
     echo "added: $entry"
 }
 
-finish_extraction() {
-    local inbox=$todo_dir/inbox.txt cutoff line tmp pruned=0
-    cutoff=$(date -d "$PRUNE_AFTER_DAYS days ago" +%F)
-    if [[ -f $inbox ]]; then
-        tmp=$(mktemp)
-        while IFS= read -r line || [[ -n $line ]]; do
-            if [[ $line =~ ^(\([A-Z]\)[[:space:]]+)?([0-9]{4}-[0-9]{2}-[0-9]{2})([[:space:]]|$) && ${BASH_REMATCH[2]} < $cutoff ]]; then
-                pruned=$((pruned + 1))
-            else
-                printf '%s\n' "$line" >> "$tmp"
-            fi
-        done < "$inbox"
-        if (( pruned > 0 )); then
-            cat "$tmp" > "$inbox" || fail "cannot write $inbox"
-        fi
-        rm -f "$tmp"
+item_text() {
+    local rest=$1
+    if [[ $rest =~ ^\([A-Z]\)[[:space:]]+(.*)$ ]]; then
+        rest=${BASH_REMATCH[1]}
     fi
+    if [[ $rest =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}[[:space:]]+(.*)$ ]]; then
+        rest=${BASH_REMATCH[1]}
+    fi
+    printf '%s' "$rest"
+}
+
+warn_about_similar_items() {
+    local text=$1 url='' word line existing existing_url number=0
+    for word in $text; do
+        [[ $word == url:* ]] && url=$word
+    done
+    [[ -f $todo_dir/todo.txt ]] || return 0
+    while IFS= read -r line || [[ -n $line ]]; do
+        number=$((number + 1))
+        [[ -z ${line//[[:space:]]/} || $line == "x "* ]] && continue
+        existing=$(item_text "$line")
+        existing_url=
+        for word in $existing; do
+            [[ $word == url:* ]] && existing_url=$word
+        done
+        if [[ $existing == "$text" || -n $url && $existing_url == "$url" ]]; then
+            echo "otto-mate: warning: similar item exists as $number: $line" >&2
+        fi
+    done < "$todo_dir/todo.txt"
+}
+
+finish_extraction() {
     touch "$todo_dir/.last-extraction" || fail "cannot touch .last-extraction"
-    echo "pruned $pruned inbox lines"
-}
-
-print_inbox() {
-    local inbox=$todo_dir/inbox.txt
-    [[ -f $inbox ]] || return 0
-    awk 'NF { print NR, $0 }' "$inbox"
-}
-
-require_line_number() {
-    [[ ${1:-} =~ ^[1-9][0-9]*$ ]] || fail "usage: otto-mate $2 N"
+    echo "recorded extraction"
 }
 
 case ${1:-} in
@@ -115,17 +114,6 @@ case $subcommand in
         ;;
     finish)
         finish_extraction
-        ;;
-    inbox)
-        print_inbox
-        ;;
-    accept)
-        require_line_number "${1:-}" accept
-        "${TODO_FULL_SH:?TODO_FULL_SH is not set}" -f move "$1" todo.txt inbox.txt
-        ;;
-    reject)
-        require_line_number "${1:-}" reject
-        TODO_FILE=$todo_dir/inbox.txt "${TODO_FULL_SH:?TODO_FULL_SH is not set}" -f del "$1"
         ;;
     *)
         usage >&2

@@ -70,15 +70,11 @@ assert_equals "missing directory prints share message" \
     "$("$greeting" "$missing_dir")" "todo share not mounted"
 
 new_case
-assert_equals "missing inbox counts zero" "$(greet | sed -n 2p)" "inbox: 0   last extraction: never"
-
-new_case
-printf 'one\n\ntwo\n   \nthree\n' > "$todo_dir/inbox.txt"
-assert_equals "inbox count ignores blank lines" "$(greet | sed -n 2p | cut -d' ' -f1-2)" "inbox: 3"
+assert_equals "never extracted" "$(greet | sed -n 2p)" "last extraction: never"
 
 new_case
 touch "$todo_dir/.last-extraction"
-assert_equals "fresh extraction" "$(greet | sed -n 2p)" "inbox: 0   last extraction: today"
+assert_equals "fresh extraction" "$(greet | sed -n 2p)" "last extraction: today"
 
 new_case
 touch -d "$((STALE_AFTER_DAYS * 24 - 1)) hours ago" "$todo_dir/.last-extraction"
@@ -88,7 +84,7 @@ assert_equals "extraction just below the threshold is not stale" \
 new_case
 touch -d "$((STALE_AFTER_DAYS * 24 + 1)) hours ago" "$todo_dir/.last-extraction"
 assert_equals "extraction just above the threshold is stale" \
-    "$(greet | sed -n 2p)" "inbox: 0   last extraction: $STALE_AFTER_DAYS days ago (stale)"
+    "$(greet | sed -n 2p)" "last extraction: $STALE_AFTER_DAYS days ago (stale)"
 
 if ((failures > 0)); then
     printf '%d failure(s)\n' "$failures"
