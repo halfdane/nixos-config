@@ -142,6 +142,11 @@ in
 
         # Disable Meta+E silently opening Dolphin
         "org.kde.dolphin.desktop"."_launch" = [];
+
+        "org.kde.spectacle.desktop" = {
+          RecordRegion = "Meta+Shift+R";
+          RectangularRegionScreenShot = ["Meta+R" "Meta+Shift+Print"];
+        };
       };
 
 
