@@ -8,5 +8,10 @@
     package = if pkgs.stdenv.hostPlatform.system == "x86_64-linux"
               then pkgs.google-chrome
               else pkgs.chromium;
+
+    nativeMessagingHosts = [ pkgs.kdePackages.plasma-browser-integration ];
+    extensions = [
+      { id = "cimiefiiaegbelhefglklhhakcgmhkai"; }  # Plasma Integration
+    ];
   };
 }
