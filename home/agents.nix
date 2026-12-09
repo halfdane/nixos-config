@@ -28,10 +28,10 @@ in
       # Needs the applyTo frontmatter to always apply, which the shared file carries.
       "global-instructions/machine-context.instructions.md".source = link machineContext;
     };
-  };
-  xdg.configFile."opencode/cli.json".text = builtins.toJSON {
-    "$schema" = "https://opencode.ai/v2/cli.json";
-    session.thinking = "show";
-    mini.thinking = "show";
+    xdg.configFile."opencode/cli.json".text = builtins.toJSON {
+      "$schema" = "https://opencode.ai/v2/cli.json";
+      session.thinking = "show";
+      mini.thinking = "show";
+    };
   };
 }
