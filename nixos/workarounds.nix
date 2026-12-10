@@ -35,8 +35,8 @@
               domain = "invent.kde.org";
               owner = "utilities";
               repo = "komodo";
-              rev = "a62b1ab3ea748ad5fc4db39204c9a3986e0af2fe";
-              hash = "sha256-Law9F0eGjjTkmdDD5CbdPyfD/LEEKtN93+0HgTSyjVc=";
+              rev = "3d7f2fa4b167e3003a7a2867157d61e1214fef20";
+              hash = "sha256-YMegQaeMoTkZIZBfpHA0+iMEPfhyQ3/+oIfp9fMwW7U=";
             };
 
             meta = {
