@@ -44,7 +44,10 @@ in
     };
   };
 
-  programs.zsh.shellAliases.n = "cd ~/nixos-config";
+  programs.zsh.shellAliases = {
+    n = "cd ~/nixos-config";
+    cc = "code . && opencode";
+  };
 
 
   programs.vscode.enable = true;
