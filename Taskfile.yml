@@ -1,7 +1,7 @@
 version: '3'
 
 silent: true
- 
+
 tasks:
   default:
     cmds:
@@ -42,7 +42,7 @@ tasks:
       - cmd: '{{.NIX_REBUILD_CMD}} --target-host "{{.TARGET_HOST}}" --build-host "{{.TARGET_HOST}}" --sudo'
         if: '{{ne .TARGET_HOST .HOSTNAME}}'
       - cmd: echo "🎉 Deployment to {{.TARGET_HOST}} completed successfully! 🎉"
-  
+
   test:
     desc: Run tests
     cmds:
@@ -64,7 +64,7 @@ tasks:
       - sudo nix-collect-garbage --delete-old
       # Optional: Clean home-manager generations
       - nix-collect-garbage --delete-old
-    
+
   upgrade:
     desc: Update and deploy all targets
     output: 'prefixed'
@@ -74,9 +74,11 @@ tasks:
       - task: deploy:all
 
   plasma_restart:
-    desc: Restart Plasma
+    desc: Restart Plasma and re-apply the plasma-manager layout
     cmds:
       - systemctl --user restart plasma-plasmashell
+      - until qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1; do echo "Waiting for Plasmashell..."; sleep 1; done
+      - ~/.local/share/plasma-manager/run_all.sh
 
   reset_display:
     desc: Reset saved display/output config and restart KWin, so it re-detects the preferred mode
@@ -84,7 +86,7 @@ tasks:
       - rm -f ~/.config/kwinoutputconfig.json
       - echo "Removed kwinoutputconfig.json — log out/in (or run 'task kwin_restart') to re-detect."
       - kwin_wayland --replace &
-  
+
   rekey_secrets:
     desc: Rekey secrets with agenix (in the private nixos-secrets repo)
     cmds:
