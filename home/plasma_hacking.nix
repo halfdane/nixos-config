@@ -17,7 +17,7 @@ in
       description = "Launchers pinned to the task manager. Null keeps the Plasma defaults.";
       example = [ "preferred://browser" "applications:org.jellyfin.JellyfinDesktop.desktop" ];
     };
-    aiUsageWidget = lib.mkEnableOption "the ai-usage-widget plasmoid in the panel, left of the system tray";
+    aiUsageWidget = lib.mkEnableOption "the tideSI plasmoid in the panel, left of the system tray";
     komodoWidget = lib.mkEnableOption "the KomoDo plasmoid in the panel, left of the system tray";
   };
 
@@ -33,7 +33,7 @@ in
       {
         assertion = !cfg.aiUsageWidget || config.programs.minerva.enable;
         message = ''
-          programs.plasma_hacking.aiUsageWidget = true requires the ai-usage-widget
+          programs.plasma_hacking.aiUsageWidget = true requires the tideSI
           package, which is only installed via programs.minerva.enable = true.
         '';
       }
@@ -173,7 +173,7 @@ in
           ++ lib.optionals cfg.aiUsageWidget [
             { panelSpacer.expanding = true; }
             {
-              name = "org.muddyblack.aiUsageWidget";
+              name = "org.muddyblack.tidesi";
               config.General = {
                 claudeEnabled = false;
                 antigravityEnabled = false;
