@@ -189,6 +189,7 @@ in
             {
               name = "org.kde.komodo.widget";
               config.General.filePath = "file://${config.programs.todo.directory}/todo.txt";
+              config.General.showTopmostTask = true;
             }
           ]
           ++ [
