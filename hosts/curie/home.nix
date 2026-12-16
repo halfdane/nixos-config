@@ -47,6 +47,7 @@ in
   programs.zsh.shellAliases = {
     n = "cd ~/nixos-config";
     cc = "code . && opencode";
+    superbowl = "~/work/minerva/superbowl && task && cd -";
   };
 
 
@@ -69,7 +70,7 @@ in
   programs.fonts.enable = true;
   programs.todo = {
     enable = true;
-    directory = "${config.home.homeDirectory}/todo";
+    directory = "/mnt/synch/phone/todo";
   };
   programs.komodo.enable = true;
   programs.otto_mate.enable = true;
