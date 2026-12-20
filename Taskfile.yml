@@ -87,6 +87,65 @@ tasks:
       - echo "Removed kwinoutputconfig.json — log out/in (or run 'task kwin_restart') to re-detect."
       - kwin_wayland --replace &
 
+  force_display_external:
+    desc: >
+      Force the VM display to the external monitor's resolution (2560x1440, scale 1.25).
+      Auto-detection (spice-vdagent) can't resize this KDE/Wayland guest and sometimes
+      picks the wrong mode after a crash/restart — run this to correct it live.
+    vars:
+      OUTPUT: Virtual-1
+      WIDTH: '2560'
+      HEIGHT: '1440'
+      REFRESH: '60000'
+      SCALE: '1.25'
+    cmds:
+      - task: _force_display
+        vars:
+          OUTPUT: '{{.OUTPUT}}'
+          WIDTH: '{{.WIDTH}}'
+          HEIGHT: '{{.HEIGHT}}'
+          REFRESH: '{{.REFRESH}}'
+          SCALE: '{{.SCALE}}'
+
+  force_display_internal:
+    desc: >
+      Force the VM display to the built-in laptop display's resolution (3024x1964, scale 2.0).
+      Auto-detection (spice-vdagent) can't resize this KDE/Wayland guest and sometimes
+      picks the wrong mode after a crash/restart — run this to correct it live.
+    vars:
+      OUTPUT: Virtual-1
+      WIDTH: '3024'
+      HEIGHT: '1964'
+      REFRESH: '60000'
+      SCALE: '2.0'
+    cmds:
+      - task: _force_display
+        vars:
+          OUTPUT: '{{.OUTPUT}}'
+          WIDTH: '{{.WIDTH}}'
+          HEIGHT: '{{.HEIGHT}}'
+          REFRESH: '{{.REFRESH}}'
+          SCALE: '{{.SCALE}}'
+
+  _force_display:
+    internal: true
+    cmds:
+      - |
+        set -e
+        : "${XDG_RUNTIME_DIR:=/run/user/$(id -u)}"
+        if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+          WAYLAND_DISPLAY=$(basename "$(ls "$XDG_RUNTIME_DIR"/wayland-*.lock 2>/dev/null | head -1)" .lock)
+        fi
+        export XDG_RUNTIME_DIR WAYLAND_DISPLAY
+        STRIP='s/\x1b\[[0-9;]*[a-zA-Z]//g'
+        MODE_ID=$(kscreen-doctor -o | sed -E "$STRIP" | grep -oP '\d+(?=:{{.WIDTH}}x{{.HEIGHT}}@)' | head -1)
+        if [ -z "$MODE_ID" ]; then
+          kscreen-doctor output.{{.OUTPUT}}.addCustomMode.{{.WIDTH}}.{{.HEIGHT}}.{{.REFRESH}}.full
+          MODE_ID=$(kscreen-doctor -o | sed -E "$STRIP" | grep -oP '\d+(?=:{{.WIDTH}}x{{.HEIGHT}}@)' | head -1)
+        fi
+        kscreen-doctor output.{{.OUTPUT}}.mode.$MODE_ID output.{{.OUTPUT}}.scale.{{.SCALE}}
+        echo "Forced {{.OUTPUT}} to {{.WIDTH}}x{{.HEIGHT}} (mode $MODE_ID), scale {{.SCALE}}"
+
   rekey_secrets:
     desc: Rekey secrets with agenix (in the private nixos-secrets repo)
     cmds:
