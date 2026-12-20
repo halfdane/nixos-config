@@ -46,7 +46,8 @@ in
 
   programs.zsh.shellAliases = {
     n = "cd ~/nixos-config";
-    cc = "code . && opencode";
+    oc = "opencode --auto";
+    occ = "code . && opencode --auto";
     superbowl = "~/work/minerva/superbowl && task && cd -";
   };
 
