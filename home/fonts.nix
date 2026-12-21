@@ -11,8 +11,11 @@ in
       home.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
       fonts.fontconfig.enable = true;
     }
-    # Konsole profile is managed by plasma-manager.
     (lib.mkIf config.programs.plasma.enable {
+      programs.plasma.fonts.general = {
+        family = "Noto Sans";
+        pointSize = 10;
+      };
       programs.konsole = {
         enable = true;
         defaultProfile = "Nerd";
