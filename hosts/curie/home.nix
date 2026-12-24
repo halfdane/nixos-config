@@ -87,6 +87,8 @@ in
     "*" = "ask";
   };
   programs.opencode.cli.keybinds."agent.cycle" = "tab,shift+tab";
+  programs.opencode.cli.session.thinking = "show";
+  programs.opencode.cli.mini.thinking = "show";
   xdg.configFile."opencode/cli.json".force = true;
   programs.opencode.settings.model = "github-copilot/claude-sonnet-5.5";
 
