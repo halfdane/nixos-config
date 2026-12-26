@@ -50,6 +50,7 @@
   };
   services.macos_keys.enable = true;
   services.teamviewer.enable = true;
+  # Aurora's system Firefox writes /etc/firefox/policies, which shadows the home-manager policies.
   programs.firefox.enable = lib.mkForce false;
   programs.nix-ld.enable = true;
 
@@ -76,13 +77,6 @@
     LC_TIME = "de_DE.UTF-8";
   };
 
-  services.xserver.xkb = {
-    layout = "us";
-    variant = "";
-    options = "compose:caps";
-  };
-
-  services.printing.enable = true;
   security.rtkit.enable = true;
 
   users.users.${username} = {
@@ -93,7 +87,8 @@
   };
 
   virtualisation.docker.enable = true;
-  services.openssh.enable = true;
+  # Aurora's system SSH server is enabled by default
+  services.openssh.enable = lib.mkForce false;
 
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
   environment.systemPackages = with pkgs; [
@@ -111,11 +106,6 @@
     config = {
       init.defaultBranch = "main";
     };
-  };
-
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = true;
   };
 
   networking.firewall = {

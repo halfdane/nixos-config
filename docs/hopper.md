@@ -1,66 +1,73 @@
 # Hopper (Aurora Silicon on the MacBook)
 
-Hopper is the Aurora Silicon NixOS install running natively on the MacBook (M4 Pro) hardware, dual-booting next to macOS, which also hosts the curie VM.
-It is the main workstation and is being evaluated as the full replacement for curie.
-If the evaluation succeeds, curie will be retired and hopper must stop depending on `hosts/curie/`.
-It currently reuses curie's home config (`hosts/hopper/home.nix` imports `hosts/curie/home.nix`), `../curie/work-system.nix`, `../curie/opencode-wrapper.nix` and a trimmed copy of curie's system config.
+Hopper is NixOS running natively on the MacBook (M4 Pro), dual-booting next to macOS.
+It is the main workstation and the candidate to replace curie, the UTM VM on the same machine.
 
-## Replacing curie
+## Status and exit criteria
 
-Until the evaluation is finished, keep curie untouched as the fallback.
-Once hopper is accepted, in this order:
+Curie stays untouched as the fallback until hopper has proven itself as a daily driver.
+The things that decide it are the ones a VM hid: suspend and resume, battery life, external displays, Thunderbolt, the physical keyboard (xremap), and Plasma scaling.
+Known gaps: no widevine on aarch64 with 16K pages (untested), internal keyboard and trackpad can fail after deep sleep.
+
+Hopper currently reuses curie's home config, `work-system.nix` and `opencode-wrapper.nix`, so it is not yet independent.
+When hopper is accepted:
 
 1. Move the shared home and system config out of `hosts/curie/` into hopper or a neutral shared module.
-2. Drop curie's VM-only parts (`qemu-vm.nix`, `hardware-configuration.nix`, UTM share).
-3. Rename the WireGuard peer and secret `ada_vpn_curie` / `curie` (`10.100.0.5`) to hopper, including the peer on ada and in `nixos-secrets`.
-4. Rename the `curie` entry in `home/ssh-hosts.nix` and replace `deploy:curie*` tasks with hopper ones.
-5. Remove the curie host from `flake.nix`, the README, `docs/architecture.md` and `hosts/curie/`.
+2. Rename the WireGuard peer and secret `ada_vpn_curie` (`10.100.0.5`) to hopper, including the peer on ada and in `nixos-secrets`.
+3. Replace the `curie` entry in `home/ssh-hosts.nix` and the `deploy:curie*` tasks.
+4. Delete the curie host from `flake.nix`, the README, `docs/architecture.md` and `hosts/curie/`.
 
-## How it differs from curie
+## Who owns what
 
-- Builds on Aurora's pinned nixpkgs (`inputs.aurora.inputs.nixpkgs`) so the kernel and Mesa come from Aurora's binary cache.
-- Aurora's `installed` module refreshes the m1n1 Stage 2 on every `nixos-rebuild switch` or `boot`.
-- Bootloader, kernel, firmware, audio and graphics come from Aurora, not from this repo.
-- No disko: the Aurora installer owns the partition layout.
-- Not carried over from curie (VM-only files that hopper does not import): UTM share, spice, qemu guest agent, swap file, x86 binfmt, widevine overlay.
-- Aurora's system-level Firefox is disabled (`programs.firefox.enable = lib.mkForce false`).
-  Its `/etc/firefox/policies/policies.json` would shadow the policies of the home-manager Firefox (extensions, password prompts).
-  The Aurora-specific `media.use-remote-encoder.video.platform` preference is set as a policy in `hosts/hopper/home.nix` instead.
-- `services.kde` (SDDM) is not enabled: Aurora's KDE profile uses Plasma Login Manager.
-- `hosts/hopper/machine.nix` is a placeholder and must be replaced with the installer's `/etc/nixos/machine.nix`.
-- The account name comes from the private `nixos-secrets` repo (`identities.nix`, read in the hopper block of `flake.nix`); other hosts use `user`.
-  Home modules link to `${config.home.homeDirectory}/nixos-config`, so the checkout must live in that user's home.
-- `home-manager.backupFileExtension = "hm-bak"`: files from the Aurora installer that home-manager wants to manage are renamed instead of failing the activation.
-- GC keeps 3 days, `min-free`/`max-free` collect garbage when under 5 GiB free, and the journal is capped at 500M.
+Aurora owns everything that makes the hardware work: bootloader, kernel, firmware, GPU, audio, first-boot and login flow, and a set of desktop defaults.
+This repo owns the user layer on top: secrets, home-manager, work tooling, and personal preferences.
 
-## One-time bootstrap
+The boundary is not always visible in the code, because Aurora sets many options with `mkDefault` and a few without.
+A value in this repo can therefore be shadowed, ignored or contradicted by Aurora without any error.
+Two examples that cost time:
 
-1. In `nixos-secrets`: add `hopper` to `pubkeys_attrset.nix`, add it to the `general` and `curie_only` lists in `secrets.nix`, run `agenix -r`, push.
-2. Run `nix flake update secrets` in this repo and push.
-3. Store the hopper host private key in KeePass as an attachment.
-4. Reboot into Aurora and install the key as `/etc/ssh/ssh_host_ed25519_key` (mode 600, root).
-5. On Aurora, replace `hosts/hopper/machine.nix` with `/etc/nixos/machine.nix`.
-6. Compare `/etc/nixos/flake.nix` with `hosts/hopper/configuration.nix`: the imports must match what the installer generated.
-7. Clone `nixos-config`, `nixos-secrets`, `minerva_owl-setup` and `otto-mate` (USB stick, bundles or `gh auth login` over https).
-8. First switch with local path overrides, because the private flake inputs cannot be fetched over ssh yet:
+- Aurora enables a system-wide Firefox whose `/etc/firefox/policies` file takes precedence over the policies of the home-manager Firefox, so extensions and password settings silently did nothing.
+  Hopper disables Aurora's Firefox for that reason.
+- Aurora enables the OpenSSH server but keeps it from starting at boot and keeps the firewall closed, so enabling sshd here does not behave as expected.
+
+When a setting does not take effect, find who defines it:
 
 ```bash
-cd ~/nixos-config
-task deploy:hopper FLAKE_INPUT_OVERRIDES="--override-input secrets path:$HOME/nixos-secrets --override-input minerva_owl_setup path:$HOME/work/minerva/minerva_owl-setup --override-input otto_mate path:$HOME/work/otto-mate"
+nix eval .#nixosConfigurations.hopper.options.<option.path>.definitionsWithLocations
 ```
 
-9. After the first switch agenix decrypts the ssh keys and a plain `task deploy:hopper` works.
+Prefer deleting a redundant setting over repeating Aurora's default.
+Before adding one, check that Aurora does not already provide it, and set an Aurora option instead of fighting its module where one exists.
 
-## Things to verify on the hardware
+## What is different from the other hosts
 
-- agenix secrets under `/run/agenix`, the `/mnt/synch` mount, git access to github.com and github-otto-ec.
-- `services.macos_keys` (xremap) with the physical Apple keyboard.
-- Plasma scaling and the plasma-manager layout.
-- Firefox has no widevine: aarch64 widevine and Asahi's 16K pages are untested.
-- Rollback: press `Esc` in GRUB, or run `sudo nixos-rebuild switch --rollback`.
-- Internal keyboard and trackpad after deep sleep (known issue).
+- Hopper builds on Aurora's pinned nixpkgs, not this flake's `nixpkgs`, so the kernel and Mesa come from Aurora's binary cache.
+  Package versions can differ from the other hosts.
+- `hosts/hopper/machine.nix` belongs to the Aurora installer, including `aurora.imageLayout`, which preserves the partition identities.
+  Do not edit it by hand.
+- The username is read from the private `nixos-secrets` repo.
+  The flake therefore cannot be evaluated without access to that repo, which matters for the first switch.
+- Home modules link to `~/nixos-config`, so the checkout must live in the owner's home directory.
+- The installer creates files that home-manager also wants to manage.
+  The backup extension on hopper moves them aside instead of failing the activation.
 
 ## Updating
 
-`aurora.update.flake` points `aurora-update` at this flake, so `sudo aurora-update` bumps the `aurora` input and rebuilds hopper.
-Plain `task deploy:hopper` rebuilds without moving the Aurora lock.
+There are two independent ways to move forward.
+`sudo aurora-update` bumps the `aurora` flake input, which also moves the kernel and nixpkgs, and then rebuilds.
+`task deploy:hopper` rebuilds from the current lock and never moves Aurora.
+
+## Rebuilding from scratch
+
+1. In `nixos-secrets`: add `hopper` to `pubkeys_attrset.nix` and to the relevant lists in `secrets.nix`, run `agenix -r`, push, then `nix flake update secrets` here.
+2. Keep the hopper host private key in KeePass and install it as `/etc/ssh/ssh_host_ed25519_key` (mode 600, root), because agenix decrypts with it.
+3. Replace `hosts/hopper/machine.nix` with the installer's `/etc/nixos/machine.nix`, and check that the imports in `hosts/hopper/configuration.nix` match the installer's `/etc/nixos/flake.nix`.
+4. Clone `nixos-config`, `nixos-secrets`, `minerva_owl-setup` and `otto-mate`.
+5. The private flake inputs cannot be fetched before the ssh keys are decrypted, so the first switch uses local overrides:
+
+```bash
+task deploy:hopper FLAKE_INPUT_OVERRIDES="--override-input secrets path:$HOME/nixos-secrets --override-input minerva_owl_setup path:$HOME/work/minerva/minerva_owl-setup --override-input otto_mate path:$HOME/work/otto-mate"
+```
+
+After that switch a plain `task deploy:hopper` works.
+Rollback: press `Esc` in GRUB, or run `sudo nixos-rebuild switch --rollback`.

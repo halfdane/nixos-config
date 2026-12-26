@@ -40,6 +40,11 @@ Put every temporary workaround in `nixos/workarounds.nix`, and nowhere else.
 This includes package overlays, version pins, and relaxed dependency checks.
 Do **not** add them to host files or other modules.
 
+## Documentation
+
+Docs explain overarching concepts and what cannot be read from the code (why, ownership, intent, procedures).
+Do not restate option values or file lists that the code already shows.
+
 ## Deploy
 
 Deploy with `task` (default task = `deploy:hopper-local-owl`, i.e. hopper using
