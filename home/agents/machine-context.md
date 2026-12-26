@@ -25,7 +25,7 @@ These rules apply to chat and to files.
 
 ## Working on my machine
 
-- This is a NixOS virtual machine (utm/qemu on a m4 macbook pro; virtio-gl). 
+- This is NixOS (Aurora Silicon) running natively on the hardware of an m4 pro macbook (host `hopper`), not a virtual machine.
 - Running Tools with Nix
 
     - Wrap it: `nix-shell -p <package> --run '<command>'` (guess the nixpkgs name,

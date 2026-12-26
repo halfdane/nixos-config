@@ -5,17 +5,18 @@ NixOS flake for five machines.
 | Host | Role | Flake target |
 |------|------|-------------|
 | **ada** | x86_64 netcup VPS — runs all services | `.#ada` |
-| **curie** | aarch64 laptop — main workstation | `.#curie` |
+| **hopper** | aarch64 MacBook (M4 Pro) running Aurora Silicon natively — main workstation, being evaluated as the replacement for curie | `.#hopper` |
+| **curie** | aarch64 NixOS VM (UTM) on the same MacBook — previous main workstation, kept as fallback while hopper is evaluated | `.#curie` |
 | **leguin** | x86_64 host | `.#leguin` |
 | **hamilton** | x86_64 Dell OptiPlex 3050 Micro - HTPC (replaces leguin) | `.#hamilton` |
-| **hopper** | aarch64 MacBook running Aurora Silicon (dual boot next to the curie VM) | `.#hopper` |
 
 ## Deploy
 
 ```bash
-task                 # deploy to curie (the default task)
+task                 # deploy to hopper with local owl-setup/otto-mate checkouts (the default task)
 task deploy:ada      # deploy to ada  (WireGuard must be active)
-task deploy:curie    # deploy to curie
+task deploy:hopper   # deploy to hopper
+task deploy:curie    # deploy to curie (the VM)
 ```
 
 ## Docs
