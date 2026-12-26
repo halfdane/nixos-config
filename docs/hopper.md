@@ -22,7 +22,10 @@ Once hopper is accepted, in this order:
 - Aurora's `installed` module refreshes the m1n1 Stage 2 on every `nixos-rebuild switch` or `boot`.
 - Bootloader, kernel, firmware, audio and graphics come from Aurora, not from this repo.
 - No disko: the Aurora installer owns the partition layout.
-- No UTM share, spice, qemu guest agent, swap file, x86 binfmt or widevine overlay.
+- Not carried over from curie (VM-only files that hopper does not import): UTM share, spice, qemu guest agent, swap file, x86 binfmt, widevine overlay.
+- Aurora's system-level Firefox is disabled (`programs.firefox.enable = lib.mkForce false`).
+  Its `/etc/firefox/policies/policies.json` would shadow the policies of the home-manager Firefox (extensions, password prompts).
+  The Aurora-specific `media.use-remote-encoder.video.platform` preference is set as a policy in `hosts/hopper/home.nix` instead.
 - `services.kde` (SDDM) is not enabled: Aurora's KDE profile uses Plasma Login Manager.
 - `hosts/hopper/machine.nix` is a placeholder and must be replaced with the installer's `/etc/nixos/machine.nix`.
 - The account name comes from the private `nixos-secrets` repo (`identities.nix`, read in the hopper block of `flake.nix`); other hosts use `user`.

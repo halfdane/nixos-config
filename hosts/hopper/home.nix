@@ -12,4 +12,9 @@
   };
 
   programs.plasma.configFile.kdeglobals.General.BrowserApplication = "firefox.desktop";
+
+  programs.firefox.policies.Preferences."media.use-remote-encoder.video.platform" = {
+    Status = "locked";
+    Value = true;
+  };
 }

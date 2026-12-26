@@ -50,6 +50,7 @@
   };
   services.macos_keys.enable = true;
   services.teamviewer.enable = true;
+  programs.firefox.enable = lib.mkForce false;
   programs.nix-ld.enable = true;
 
   networking.hostName = hostname;
