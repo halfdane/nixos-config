@@ -54,6 +54,13 @@
 
   networking.hostName = hostname;
 
+  nix.gc.options = lib.mkForce "--delete-older-than 3d";
+  nix.settings = {
+    min-free = 5 * 1024 * 1024 * 1024;
+    max-free = 15 * 1024 * 1024 * 1024;
+  };
+  services.journald.settings.Journal.SystemMaxUse = "500M";
+
   i18n.extraLocaleSettings = {
     LC_ADDRESS = "de_DE.UTF-8";
     LC_IDENTIFICATION = "de_DE.UTF-8";
