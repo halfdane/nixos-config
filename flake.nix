@@ -112,6 +112,7 @@
         };
         hopper = {
           platform = "aarch64-linux";
+          username = "user";
           nixpkgs = inputs.aurora.inputs.nixpkgs;
           specialArgs = { inherit inputs agenix; };
           extraHomeManagerModules = [ minerva_owl_setup.homeManagerModules.default ];

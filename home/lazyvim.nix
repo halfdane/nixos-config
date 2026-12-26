@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.programs.lazyvim;
-  repoDir = "/home/user/nixos-config/home/lazyvim";
+  repoDir = "${config.home.homeDirectory}/nixos-config/home/lazyvim";
 in
 {
   options.programs.lazyvim.enable = lib.mkEnableOption "Neovim with LazyVim (config editable in repo, plugins fetched by lazy.nvim)";

@@ -7,7 +7,7 @@ in
   config = lib.mkIf usesKeepass {
     home.file."${config.xdg.configHome}/keepassxc/keepassxc.ini" = {
       source = lib.mkForce (
-        config.lib.file.mkOutOfStoreSymlink /home/user/nixos-config/home/keepassxc_settings.ini
+        config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config/home/keepassxc_settings.ini"
       );
       force = lib.mkForce true;
     };

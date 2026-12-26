@@ -6,7 +6,7 @@
 { config, lib, ... }:
 let
   cfg = config.programs.agents;
-  repoRoot = "/home/user/nixos-config";
+  repoRoot = "${config.home.homeDirectory}/nixos-config";
   machineContext = "${repoRoot}/home/agents/machine-context.md";
   link = path: config.lib.file.mkOutOfStoreSymlink path;
 in

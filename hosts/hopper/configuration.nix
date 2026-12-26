@@ -54,6 +54,8 @@
 
   networking.hostName = hostname;
 
+  home-manager.backupFileExtension = "hm-bak";
+
   nix.gc.options = lib.mkForce "--delete-older-than 3d";
   nix.settings = {
     min-free = 5 * 1024 * 1024 * 1024;

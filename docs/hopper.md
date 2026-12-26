@@ -12,6 +12,10 @@ It reuses curie's home config (`hosts/hopper/home.nix` imports `hosts/curie/home
 - No UTM share, spice, qemu guest agent, swap file, x86 binfmt or widevine overlay.
 - `services.kde` (SDDM) is not enabled: Aurora's KDE profile uses Plasma Login Manager.
 - `hosts/hopper/machine.nix` is a placeholder and must be replaced with the installer's `/etc/nixos/machine.nix`.
+- The account name is set by `username` in the hopper block of `flake.nix` (default `user`).
+  Home modules link to `${config.home.homeDirectory}/nixos-config`, so the checkout must live in that user's home.
+- `home-manager.backupFileExtension = "hm-bak"`: files from the Aurora installer that home-manager wants to manage are renamed instead of failing the activation.
+- GC keeps 3 days, `min-free`/`max-free` collect garbage when under 5 GiB free, and the journal is capped at 500M.
 
 ## One-time bootstrap
 

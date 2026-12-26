@@ -16,7 +16,7 @@ in
     };
 
     xdg.configFile."opencode/otto-todos.md".source =
-      config.lib.file.mkOutOfStoreSymlink "/home/user/nixos-config/home/otto_mate_todos.md";
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config/home/otto_mate_todos.md";
 
     xdg.configFile."opencode/agents" = {
       source = "${shared}/agents";

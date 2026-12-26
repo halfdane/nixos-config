@@ -23,7 +23,7 @@ in
     lib.mkIf config.programs.vscode.enable
     {
       source = lib.mkForce  (
-        config.lib.file.mkOutOfStoreSymlink /home/user/nixos-config/home/vscode_settings.json
+        config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config/home/vscode_settings.json"
       );
       force = true;
     };
