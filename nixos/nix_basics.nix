@@ -45,7 +45,7 @@
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";
   # Use latest kernel.
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
 
   # in case anyone enables ssh, the default config is 
   # to allow only key-based auth and prohibit root login
@@ -119,5 +119,5 @@
     ];
 
   nixpkgs.config.allowUnfree = true;
-  system.stateVersion = "25.11";
+  system.stateVersion = lib.mkDefault "25.11";
 }

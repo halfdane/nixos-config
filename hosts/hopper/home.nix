@@ -1,0 +1,4 @@
+{ ... }:
+{
+  imports = [ ../curie/home.nix ];
+}

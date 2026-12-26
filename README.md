@@ -1,6 +1,6 @@
 # nixos-config
 
-NixOS flake for four machines.
+NixOS flake for five machines.
 
 | Host | Role | Flake target |
 |------|------|-------------|
@@ -8,6 +8,7 @@ NixOS flake for four machines.
 | **curie** | aarch64 laptop — main workstation | `.#curie` |
 | **leguin** | x86_64 host | `.#leguin` |
 | **hamilton** | x86_64 Dell OptiPlex 3050 Micro - HTPC (replaces leguin) | `.#hamilton` |
+| **hopper** | aarch64 MacBook running Aurora Silicon (dual boot next to the curie VM) | `.#hopper` |
 
 ## Deploy
 
@@ -22,5 +23,6 @@ task deploy:curie    # deploy to curie
 - [docs/architecture.md](docs/architecture.md) — network topology, services, how to access them
 - [docs/disaster-recovery.md](docs/disaster-recovery.md) — ada recovery, agenix secrets recovery
 - [docs/agenix-secrets.md](docs/agenix-secrets.md) — day-to-day secret management
+- [docs/hopper.md](docs/hopper.md) — Aurora Silicon install on the MacBook, bootstrap steps
 - [hosts/ada/DEPLOYMENT.md](hosts/ada/DEPLOYMENT.md) — ada-specific ops
 - [hosts/curie/DEPLOYMENT.md](hosts/curie/DEPLOYMENT.md) — curie-specific ops

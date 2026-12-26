@@ -1,6 +1,7 @@
 { nixpkgs, nixosModules, homeModules, disko, agenix, home-manager, inputs, ... }:
 { hostname, 
   hostPlatform, 
+  nixpkgsInput ? nixpkgs, 
   extraModules ? [], 
   specialArgs ? {}, 
   username, 
@@ -9,7 +10,7 @@
   extraHomeManagerModules ? [], 
   ... 
 }:
-  nixpkgs.lib.nixosSystem {
+  nixpkgsInput.lib.nixosSystem {
     specialArgs = specialArgs // { inherit username hostname; };
     modules = nixosModules ++ [
       {
