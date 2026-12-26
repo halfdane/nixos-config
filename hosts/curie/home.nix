@@ -1,6 +1,6 @@
 { config, pkgs, inputs, lib, username, ... }:
 let
-  gitId = import "${inputs.secrets}/git-identities.nix";
+  gitId = import "${inputs.secrets}/identities.nix";
 in
 {
   age = {

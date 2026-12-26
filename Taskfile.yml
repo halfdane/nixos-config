@@ -5,8 +5,22 @@ silent: true
 tasks:
   default:
     cmds:
-      - task: deploy:curie-local-owl
+      - task: deploy:hopper-local-owl
 
+  deploy:hopper-local-owl:
+    desc: Deploy hopper using the local minerva_owl-setup and otto-mate checkouts
+    vars:
+      LOCAL_OWL: "{{.HOME}}/work/minerva/minerva_owl-setup"
+      LOCAL_OTTO_MATE: "{{.HOME}}/work/otto-mate"
+    preconditions:
+      - sh: test -e {{.LOCAL_OWL}}/flake.nix
+        msg: "Local Owl checkout not found at {{.LOCAL_OWL}}"
+      - sh: test -e {{.LOCAL_OTTO_MATE}}/flake.nix
+        msg: "Local otto-mate checkout not found at {{.LOCAL_OTTO_MATE}}"
+    cmds:
+      - task: deploy:hopper
+        vars:
+          FLAKE_INPUT_OVERRIDES: --override-input minerva_owl_setup path:{{.LOCAL_OWL}} --override-input otto_mate path:{{.LOCAL_OTTO_MATE}}
   deploy:curie-local-owl:
     desc: Deploy curie using the local minerva_owl-setup and otto-mate checkouts
     vars:
