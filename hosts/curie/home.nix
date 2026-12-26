@@ -116,6 +116,7 @@ in
       push.autoSetupRemote = true;
 
       url."git@github-otto-ec:otto-ec/".insteadOf = [ "git@github.com:otto-ec/" "https://github.com/otto-ec/" ];
+      url."git@github-otto-ec:TomVollerthun1337/".insteadOf = [ "git@github.com:TomVollerthun1337/" "https://github.com/TomVollerthun1337/" ];
 
       # Absolute store path only (no -i/identity here) so non-interactive
       # contexts (home-manager activation, systemd units, cron - anything
