@@ -13,6 +13,7 @@
   programs.firefox.enable = true;
 
   programs.plasma_hacking.enable = true;
+  programs.plasma_hacking.unattended = true;
   programs.plasma_hacking.pinnedLaunchers = [
     "preferred://browser"
     "applications:org.jellyfin.JellyfinDesktop.desktop"

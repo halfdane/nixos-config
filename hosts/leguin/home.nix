@@ -9,6 +9,7 @@
   };
   
   programs.plasma_hacking.enable = true;
+  programs.plasma_hacking.unattended = true;
   programs.plasma.enable = true;
 
   home.packages = with pkgs; [ 

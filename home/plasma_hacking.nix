@@ -19,6 +19,7 @@ in
     };
     aiUsageWidget = lib.mkEnableOption "the tideSI plasmoid in the panel, left of the system tray";
     komodoWidget = lib.mkEnableOption "the KomoDo plasmoid in the panel, left of the system tray";
+    unattended = lib.mkEnableOption "an always-on session: no screen locking, no password on resume, no auto-suspend, lid close ignored";
   };
 
   config = lib.mkIf cfg.enable {
@@ -51,28 +52,22 @@ in
       overrideConfig = true;
 
       configFile = {
-        kscreenlockerrc.Daemon.Autolock = false;
-        kscreenlockerrc.Daemon.LockOnResume = false;
-        kscreenlockerrc.Daemon.LockOnStart = false;
-        kscreenlockerrc.Daemon.RequirePassword = false;
-        kscreenlockerrc.Daemon.Timeout = 0;
         ksmserverrc.General.confirmLogout = false;
         ksmserverrc.General.loginMode = "emptySession";
         kwalletrc.Wallet."Default Wallet" = "kdewallet";
         kwinrc.Effect-zoom.PointerAxisGestureModifiers = "Meta";
+        kscreenlockerrc.Daemon = lib.mkIf cfg.unattended {
+          Autolock = false;
+          LockOnResume = false;
+          LockOnStart = false;
+          RequirePassword = false;
+          Timeout = 0;
+        };
       };
 
-      powerdevil = {
+      powerdevil = lib.mkIf cfg.unattended {
         AC = {
-          turnOffDisplay = {
-            idleTimeout = "never";
-          };
-
-          # Equivalent of the "Manually block sleep and screen locking" tray
-          # toggle: never auto-suspend and ignore lid close (screen locking is
-          # disabled via kscreenlockerrc above). Set declaratively because the
-          # applet toggle is not a persistable plasma-manager / powerdevilrc
-          # setting.
+          turnOffDisplay.idleTimeout = "never";
           autoSuspend.action = "nothing";
           whenLaptopLidClosed = "doNothing";
         };
