@@ -30,9 +30,9 @@
       owner = "${username}";
       mode = "600";
     };
-    "ada_vpn_curie.conf" = {
-      file = "${inputs.secrets}/ada_vpn_curie.age";
-      path = "/run/agenix/ada_vpn_curie.conf";
+    "ada_vpn_hopper.conf" = {
+      file = "${inputs.secrets}/ada_vpn_hopper.age";
+      path = "/run/agenix/ada_vpn_hopper.conf";
       owner = "${username}";
       mode = "600";
     };

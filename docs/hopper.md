@@ -7,16 +7,6 @@ It is the main workstation and the candidate to replace curie, the UTM VM on the
 
 Curie stays untouched as the fallback until hopper has proven itself as a daily driver.
 The things that decide it are the ones a VM hid: suspend and resume, battery life, external displays, Thunderbolt, the physical keyboard (xremap), and Plasma scaling.
-Known gaps: no widevine on aarch64 with 16K pages (untested), internal keyboard and trackpad can fail after deep sleep.
-
-Hopper imports nothing from `hosts/curie/`.
-Its home config, `work-system.nix` and `opencode-wrapper.nix` are deliberate copies, so the two hosts can diverge freely.
-Hopper still borrows curie's WireGuard identity: the secret `ada_vpn_curie` and the peer `10.100.0.5`.
-
-Before deleting curie:
-
-1. Give hopper its own WireGuard peer: run `wg-add-peer hopper` on ada, add `ada_vpn_hopper.age` to `nixos-secrets`, add the peer in `hosts/ada/configuration.nix`, and switch the secret in `hosts/hopper/configuration.nix`.
-2. Decide what to carry over from curie: x86_64 emulation (`boot.binfmt.emulatedSystems`), the `compose:caps` keyboard option, and any files in `~/utm`, `~/work/*` and `~/.local/share/opencode` on the VM.
 
 Deleting curie:
 
