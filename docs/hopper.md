@@ -9,13 +9,21 @@ Curie stays untouched as the fallback until hopper has proven itself as a daily 
 The things that decide it are the ones a VM hid: suspend and resume, battery life, external displays, Thunderbolt, the physical keyboard (xremap), and Plasma scaling.
 Known gaps: no widevine on aarch64 with 16K pages (untested), internal keyboard and trackpad can fail after deep sleep.
 
-Hopper currently reuses curie's home config, `work-system.nix` and `opencode-wrapper.nix`, so it is not yet independent.
-When hopper is accepted:
+Hopper imports nothing from `hosts/curie/`.
+Its home config, `work-system.nix` and `opencode-wrapper.nix` are deliberate copies, so the two hosts can diverge freely.
+Hopper still borrows curie's WireGuard identity: the secret `ada_vpn_curie` and the peer `10.100.0.5`.
 
-1. Move the shared home and system config out of `hosts/curie/` into hopper or a neutral shared module.
-2. Rename the WireGuard peer and secret `ada_vpn_curie` (`10.100.0.5`) to hopper, including the peer on ada and in `nixos-secrets`.
-3. Replace the `curie` entry in `home/ssh-hosts.nix` and the `deploy:curie*` tasks.
-4. Delete the curie host from `flake.nix`, the README, `docs/architecture.md` and `hosts/curie/`.
+Before deleting curie:
+
+1. Give hopper its own WireGuard peer: run `wg-add-peer hopper` on ada, add `ada_vpn_hopper.age` to `nixos-secrets`, add the peer in `hosts/ada/configuration.nix`, and switch the secret in `hosts/hopper/configuration.nix`.
+2. Decide what to carry over from curie: x86_64 emulation (`boot.binfmt.emulatedSystems`), the `compose:caps` keyboard option, and any files in `~/utm`, `~/work/*` and `~/.local/share/opencode` on the VM.
+
+Deleting curie:
+
+1. Remove `hosts/curie/`, the `curie` host and the `nixos-aarch64-widevine` input from `flake.nix`, the `curie` entry in `home/ssh-hosts.nix`, the `deploy:curie-local-owl` and `force_display_*` tasks, and the curie mentions in the README and docs.
+2. Remove the `curie` peer from ada and deploy ada.
+3. In `nixos-secrets`, drop `root@curie`, `tvollert@nixos` and `ada_vpn_curie`, then run `task rekey_secrets`.
+   Check first that hopper's host key or user key is a recipient, otherwise the rekey cannot decrypt.
 
 ## Who owns what
 

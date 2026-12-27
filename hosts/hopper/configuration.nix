@@ -6,13 +6,13 @@
     inputs.aurora.nixosModules.image
     inputs.aurora.nixosModules.installed
     ./machine.nix
-    ../curie/work-system.nix
+    ./work-system.nix
   ];
 
   nixpkgs.overlays = [
     inputs.aurora.inputs.apple-silicon.overlays.default
     inputs.aurora.overlays.default
-    (import ../curie/opencode-wrapper.nix)
+    (import ./opencode-wrapper.nix)
     (final: prev: {
       jetbrains = prev.jetbrains // { idea = prev.emptyDirectory; };
     })
