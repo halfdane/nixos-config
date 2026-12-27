@@ -48,7 +48,6 @@
     enable = true;
     user = "${username}";
   };
-  services.macos_keys.enable = true;
   services.teamviewer.enable = true;
   # Aurora's system Firefox writes /etc/firefox/policies, which shadows the home-manager policies.
   programs.firefox.enable = lib.mkForce false;

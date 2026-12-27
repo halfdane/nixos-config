@@ -65,6 +65,7 @@ in
     "preferred://filemanager"
     "preferred://browser"
   ];
+  programs.plasma.input.keyboard.layouts = [{ layout = "us"; variant = "altgr-intl"; }];
 
   programs.agents.enable = true;
   programs.lazyvim.enable = true;
