@@ -79,14 +79,6 @@ tasks:
       # Optional: Clean home-manager generations
       - nix-collect-garbage --delete-old
 
-  upgrade:
-    desc: Update and deploy all targets
-    output: 'prefixed'
-    deps:
-      - update
-    cmds:
-      - task: deploy:all
-
   plasma_restart:
     desc: Restart Plasma and re-apply the plasma-manager layout
     cmds:
