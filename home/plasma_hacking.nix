@@ -99,7 +99,10 @@ in
         # Prevent accidental launcher pop-ups: Meta alone should be a plain modifier,
         # not trigger anything on release.
         "ModifierOnlyShortcuts"."Meta" = "";
+        
         "Windows"."PerOutputVirtualDesktops" = true;
+        "TabBox"."MultiScreenMode" = 1;
+        "TabBoxAlternative"."MultiScreenMode" = 1;
       };
 
       shortcuts = {
