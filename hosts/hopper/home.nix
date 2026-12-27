@@ -66,8 +66,6 @@ in
     "preferred://browser"
   ];
   programs.plasma.input.keyboard.layouts = [{ layout = "us"; variant = "altgr-intl"; }];
-  programs.plasma.configFile.ksmserverrc.General.loginMode = lib.mkForce "restorePreviousLogout";
-
 
   programs.agents.enable = true;
   programs.lazyvim.enable = true;
