@@ -99,6 +99,7 @@ in
         # Prevent accidental launcher pop-ups: Meta alone should be a plain modifier,
         # not trigger anything on release.
         "ModifierOnlyShortcuts"."Meta" = "";
+        "Windows"."PerOutputVirtualDesktops" = true;
       };
 
       shortcuts = {
@@ -152,6 +153,7 @@ in
       panels = [
         {
           location = "bottom";
+          screen = "all";
           height = 40;
           widgets = [
             "org.kde.plasma.kickoff"
@@ -160,6 +162,7 @@ in
               iconTasks = {
                 iconsOnly = false;
                 appearance.rows.multirowView = "lowSpace";
+                behavior.showTasks.onlyInCurrentScreen = true;
               } // lib.optionalAttrs (cfg.pinnedLaunchers != null) {
                 launchers = cfg.pinnedLaunchers;
               };
