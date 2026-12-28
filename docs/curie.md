@@ -112,7 +112,7 @@ If not, connect to Wi-Fi first, because `nixos-config` is cloned over https from
    sudo ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key | sudo tee /etc/ssh/ssh_host_ed25519_key.pub
    rm ~/curie_host
    ```
-   The printed public key must equal the curie entry in `nixos-secrets/pubkeys_attrset.nix` (ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOv03U4nvZWch0TL3HpHkTSWufVJc0BIDh4ebD9AhUPj...)
+   The printed public key must equal the curie entry in `nixos-secrets/pubkeys_attrset.nix` (ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDs0EUDOGrIbPi40tXlUU6iaFlBSItdoRQux7LrbOuAA)
    Otherwise stop: agenix would silently decrypt nothing.
 4. Clone the repos: `nixos-config` over https, the other three from the bundles on the stick (`nixos-secrets` to `~/nixos-secrets`, `minerva_owl-setup` to `~/work/minerva/minerva_owl-setup`, `otto-mate` to `~/work/otto-mate`).
 5. The disk identities changed with the new install, so take over the real hardware config:
