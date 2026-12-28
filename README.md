@@ -12,7 +12,7 @@ Each host lives in `hosts/<name>`, shared modules in `nixos/` and `home/`.
 ## Usage
 
 `task --list` shows everything.
-`task` deploys curie, `task deploy:<host>` deploys any host in the flake.
+`task` deploys curie, `task deploy:<host>` deploys a specific host (tab-completes).
 
 ## Docs
 

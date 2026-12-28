@@ -7,6 +7,12 @@ tasks:
     cmds:
       - task: deploy:curie-local-owl
 
+  deploy:curie:
+    desc: Deploy curie
+    cmds:
+      - task: _deploy
+        vars: { TARGET: curie }
+
   deploy:curie-local-owl:
     desc: Deploy curie using the local minerva_owl-setup and otto-mate checkouts
     vars:
@@ -18,30 +24,58 @@ tasks:
       - sh: test -e {{.LOCAL_OTTO_MATE}}/flake.nix
         msg: "Local otto-mate checkout not found at {{.LOCAL_OTTO_MATE}}"
     cmds:
-      - task: deploy:curie
+      - task: _deploy
         vars:
+          TARGET: curie
           FLAKE_INPUT_OVERRIDES: --override-input minerva_owl_setup path:{{.LOCAL_OWL}} --override-input otto_mate path:{{.LOCAL_OTTO_MATE}}
 
-  deploy:* :
-    desc: Deploy to a specific target
-    vars:
-      TARGET: '{{index .MATCH 0}}'
-      TARGET_HOST: '{{.TARGET_HOST| default .TARGET}}'
-      HOSTNAME:
-        sh: "hostname"
-      ALLOWED_TARGETS: # Dynamically get allowed targets to use in precondition
-        sh: "nix flake show --json 2>/dev/null | jq -r '.nixosConfigurations | keys[]'"
-      NIX_REBUILD_CMD: nixos-rebuild switch --flake .#{{.TARGET}} --print-build-logs --no-reexec {{.FLAKE_INPUT_OVERRIDES | default ""}}
-    preconditions:
-      - sh: echo '{{.ALLOWED_TARGETS}}' | grep -q '^{{.TARGET}}$'
-        msg: "Target [{{.TARGET}}] is not in the list of allowed targets: [{{.ALLOWED_TARGETS}}]"
+  deploy:qemu:
+    desc: Deploy qemu (locally, from inside the VM)
     cmds:
-      - echo "    🚀 Deploying flake .#{{.TARGET}} to host {{.TARGET_HOST}}..."
-      - cmd: '{{.NIX_REBUILD_CMD}} --sudo'
+      - task: _deploy
+        vars: { TARGET: qemu }
+
+  deploy:ada:
+    desc: Deploy ada over the VPN
+    cmds:
+      - task: _deploy
+        vars: { TARGET: ada }
+
+  deploy:leguin:
+    desc: Deploy leguin
+    cmds:
+      - task: _deploy
+        vars: { TARGET: leguin }
+
+  deploy:hamilton:
+    desc: Deploy hamilton
+    cmds:
+      - task: _deploy
+        vars: { TARGET: hamilton }
+
+  _deploy:
+    internal: true
+    vars:
+      TARGET_HOST: '{{.TARGET_HOST | default .TARGET}}'
+      HOSTNAME:
+        sh: hostname
+      NIX_REBUILD_CMD: nixos-rebuild switch --flake .#{{.TARGET}} --print-build-logs --no-reexec {{.FLAKE_INPUT_OVERRIDES | default ""}} --sudo
+    cmds:
+      - cmd: echo "    Deploying .#{{.TARGET}} locally (this machine is {{.HOSTNAME}})..."
         if: '{{eq .TARGET_HOST .HOSTNAME}}'
-      - cmd: '{{.NIX_REBUILD_CMD}} --target-host "{{.TARGET_HOST}}" --build-host "{{.TARGET_HOST}}" --sudo'
+      - cmd: echo "    Deploying .#{{.TARGET}} remotely to {{.TARGET_HOST}} (this machine is {{.HOSTNAME}})..."
         if: '{{ne .TARGET_HOST .HOSTNAME}}'
-      - cmd: echo "🎉 Deployment to {{.TARGET_HOST}} completed successfully! 🎉"
+      - cmd: |
+          ssh -o BatchMode=yes -o ConnectTimeout=5 "{{.TARGET_HOST}}" true || {
+            echo "{{.TARGET_HOST}} is not reachable over ssh (is the VPN up?). If .#{{.TARGET}} is this machine, its hostname is {{.HOSTNAME}}: pass TARGET_HOST={{.HOSTNAME}}." >&2
+            exit 1
+          }
+        if: '{{ne .TARGET_HOST .HOSTNAME}}'
+      - cmd: '{{.NIX_REBUILD_CMD}}'
+        if: '{{eq .TARGET_HOST .HOSTNAME}}'
+      - cmd: '{{.NIX_REBUILD_CMD}} --target-host "{{.TARGET_HOST}}" --build-host "{{.TARGET_HOST}}"'
+        if: '{{ne .TARGET_HOST .HOSTNAME}}'
+      - echo "Deployment of .#{{.TARGET}} completed."
 
   test:
     desc: Run tests
@@ -200,5 +234,7 @@ tasks:
           echo "  2. secrets.nix: add {{.CONFIG_NAME}} to the 'inherit (import ./pubkeys_attrset.nix)' list and to 'general'"
           read -p "Hit enter when done " -r
       - task: rekey_secrets
-      - task: deploy:{{.CONFIG_NAME}}
-        vars: { TARGET_HOST: "{{.TARGET_HOST_IP_USER_ACCESSIBLE}}" }
+      - task: _deploy
+        vars:
+          TARGET: '{{.CONFIG_NAME}}'
+          TARGET_HOST: '{{.TARGET_HOST_IP_USER_ACCESSIBLE}}'
