@@ -73,7 +73,7 @@ let
     text = ''
       sudo -v
       echo "Starting SAML login via browser..."
-      gpauth ${lib.escapeShellArg cfg.gateway} --gateway --browser=auto \
+      gpauth ${lib.escapeShellArg cfg.gateway} --gateway --browser=default \
         | sudo gpclient connect ${lib.escapeShellArg cfg.gateway} \
             --as-gateway --cookie-on-stdin \
             --hip=/etc/gpclient/hipreport.sh "$@"
