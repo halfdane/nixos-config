@@ -1,19 +1,30 @@
 { config, pkgs, lib, inputs, username, hostname, ... }:
 {
+  imports = [
+    inputs.aurora.inputs.apple-silicon.nixosModules.default
+    inputs.aurora.nixosModules.default
+    inputs.aurora.nixosModules.image
+    inputs.aurora.nixosModules.installed
+    ./machine.nix
+    ./work-system.nix
+  ];
+
   nixpkgs.overlays = [
-    inputs.nixos-aarch64-widevine.overlays.default
+    inputs.aurora.inputs.apple-silicon.overlays.default
+    inputs.aurora.overlays.default
     (import ./opencode-wrapper.nix)
-    # Permanent preference: owl-setup installs jetbrains.idea on Linux, but
-    # this machine does not want it. Replace it with an empty package.
     (final: prev: {
       jetbrains = prev.jetbrains // { idea = prev.emptyDirectory; };
     })
-    # Permanent preference: owl-setup installs duckdb, but this machine does
-    # not want it. Replace it with an empty package.
     (final: prev: {
       duckdb = prev.emptyDirectory;
     })
   ];
+
+  aurora.update.flake = "/home/${username}/nixos-config#${hostname}";
+
+  boot.loader.timeout = 5;
+  boot.loader.grub.timeoutStyle = "menu";
 
   age.secrets = {
     user-ssh-key = {
@@ -29,7 +40,6 @@
       mode = "600";
     };
     hetzner_synch_webdav.file = "${inputs.secrets}/hetzner_synch_webdav.age";
-    # Needed so root (sudo nixos-rebuild) can authenticate to github-otto-ec when fetching flake inputs.
     github-work = {
       file = "${inputs.secrets}/github-work.age";
       path = "/run/agenix/github-work";
@@ -37,37 +47,27 @@
     };
   };
 
-  imports = [
-    ./hardware-configuration.nix
-    ./qemu-vm.nix
-    ./work-system.nix
-    ./disko.nix
-  ];
   services.maestral = {
     enable = true;
     user = "${username}";
   };
-  services.kde = {
-    enable = true;
-  };
-  services.macos_keys.enable = true;
   services.teamviewer.enable = true;
+  # Aurora's system Firefox writes /etc/firefox/policies, which shadows the home-manager policies.
+  programs.firefox.enable = lib.mkForce false;
   programs.nix-ld.enable = true;
-
-  # Enable x86_64 emulation on aarch64
-  boot.binfmt.emulatedSystems = [ "x86_64-linux" ];
-
-  # Bootloader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-
-  # An 8 GB swapfile gives the OOM logic headroom before it starts killing.
-  swapDevices = [ { device = "/swapfile"; size = 8192; } ];
+  security.sudo.wheelNeedsPassword = lib.mkForce true;
 
   networking.hostName = hostname;
-  networking.networkmanager.enable = true;
 
-  # despite using en_us, I still want German locale settings for things like date formatting, measurement units, etc.
+  home-manager.backupFileExtension = "hm-bak";
+
+  nix.gc.options = lib.mkForce "--delete-older-than 3d";
+  nix.settings = {
+    min-free = 5 * 1024 * 1024 * 1024;
+    max-free = 15 * 1024 * 1024 * 1024;
+  };
+  services.journald.settings.Journal.SystemMaxUse = "500M";
+
   i18n.extraLocaleSettings = {
     LC_ADDRESS = "de_DE.UTF-8";
     LC_IDENTIFICATION = "de_DE.UTF-8";
@@ -80,37 +80,22 @@
     LC_TIME = "de_DE.UTF-8";
   };
 
-  services.xserver.enable = true;
-  services.xserver.xkb = {
-    layout = "us";
-    variant = "";
-    options = "compose:caps";
-  };
-
-  services.printing.enable = true;
-  services.pulseaudio.enable = false;
   security.rtkit.enable = true;
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-  };
 
   users.users.${username} = {
     isNormalUser = true;
-    extraGroups = [ "networkmanager" "wheel" "docker" "input"];
+    extraGroups = [ "networkmanager" "wheel" "docker" "input" ];
     shell = pkgs.zsh;
     openssh.authorizedKeys.keys = [ config.my.sshPubKeys.personal ];
   };
 
   virtualisation.docker.enable = true;
-  services.openssh.enable = true;
+  # Aurora's system SSH server is enabled by default
+  services.openssh.enable = lib.mkForce false;
 
-  environment.sessionVariables.MOZ_GMP_PATH = [ "${pkgs.widevine-cdm-lacros}/gmp-widevinecdm/system-installed" ];
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
   environment.systemPackages = with pkgs; [
-    bindfs
+    grub2_efi
     gst_all_1.gst-plugins-good
     gst_all_1.gst-plugins-bad
     gst_all_1.gst-plugins-ugly
@@ -127,14 +112,7 @@
     };
   };
 
-  hardware.bluetooth = {
-    enable = true; # Aktiviert den Bluetooth-Dienst
-    powerOnBoot = true; # Schaltet Bluetooth beim Systemstart ein
-  };
-
-  # Allow SSH and KDE Connect.
   networking.firewall = {
-    allowedTCPPorts = [ 22 ];
     allowedTCPPortRanges = [ { from = 1714; to = 1764; } ];
     allowedUDPPortRanges = [ { from = 1714; to = 1764; } ];
   };
@@ -144,8 +122,6 @@
   '';
 
   services.storagebox = {
-    # The company VPN blocks SFTP to the Storage Box but passes WebDAV. The
-    # keepass file lives in synch/, so it is mounted over WebDAV.
     webdav = {
       enable = true;
       username = "u564954-sub1";

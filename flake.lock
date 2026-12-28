@@ -899,11 +899,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1798464994,
-        "narHash": "sha256-Iy81noaryqAWSqtaiLVli/5cf3VQak9rbArsE5xBg8Y=",
+        "lastModified": 1798489461,
+        "narHash": "sha256-9CdtjgX2vDfA5L5X8xi/PGMloWhlULg8eumq1BVemYA=",
         "ref": "refs/heads/main",
-        "rev": "274c4258cf412251720520316074198ae4c20677",
-        "revCount": 12,
+        "rev": "a78d3770fad1c0e0105a0a7968d99b6810da82d5",
+        "revCount": 14,
         "type": "git",
         "url": "ssh://git@github.com/halfdane/nixos-secrets.git"
       },

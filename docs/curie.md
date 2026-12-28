@@ -1,7 +1,7 @@
-# Hopper (Aurora Silicon on the MacBook)
+# Curie (Aurora Silicon on the MacBook)
 
-Hopper is NixOS running natively on the MacBook (M4 Pro), dual-booting next to macOS.
-Curie (`hosts/curie`) is the same setup as a UTM/QEMU VM and serves as an example for running this config virtualized.
+Curie is NixOS running natively on the MacBook (M4 Pro), dual-booting next to macOS.
+QEMU (`hosts/qemu`) is the same setup as a UTM/QEMU VM and serves as an example for running this config virtualized.
 
 ## Who owns what
 
@@ -13,13 +13,13 @@ A value in this repo can therefore be shadowed, ignored or contradicted by Auror
 Two examples that cost time:
 
 - Aurora enables a system-wide Firefox whose `/etc/firefox/policies` file takes precedence over the policies of the home-manager Firefox, so extensions and password settings silently did nothing.
-  Hopper disables Aurora's Firefox for that reason.
+  Curie disables Aurora's Firefox for that reason.
 - Aurora enables the OpenSSH server but keeps it from starting at boot and keeps the firewall closed, so enabling sshd here does not behave as expected.
 
 When a setting does not take effect, find who defines it:
 
 ```bash
-nix eval .#nixosConfigurations.hopper.options.<option.path>.definitionsWithLocations
+nix eval .#nixosConfigurations.curie.options.<option.path>.definitionsWithLocations
 ```
 
 Prefer deleting a redundant setting over repeating Aurora's default.
@@ -27,22 +27,22 @@ Before adding one, check that Aurora does not already provide it, and set an Aur
 
 ## What is different from the other hosts
 
-- Hopper builds on Aurora's pinned nixpkgs, not this flake's `nixpkgs`, so the kernel and Mesa come from Aurora's binary cache.
+- Curie builds on Aurora's pinned nixpkgs, not this flake's `nixpkgs`, so the kernel and Mesa come from Aurora's binary cache.
   Package versions can differ from the other hosts.
-- `hosts/hopper/machine.nix` belongs to the Aurora installer, including `aurora.imageLayout`, which preserves the partition identities.
+- `hosts/curie/machine.nix` belongs to the Aurora installer, including `aurora.imageLayout`, which preserves the partition identities.
   Do not edit it by hand.
 - The username is read from the private `nixos-secrets` repo (`identities.nix`).
   The account created during the Aurora install must have exactly that name: the first attempt failed because it did not, and Aurora's setup creates the owner account imperatively, so a mismatch yields a second, unconfigured user.
   The flake also cannot be evaluated without access to that repo, which matters for the first switch.
 - Home modules link to `~/nixos-config`, so the checkout must live in the owner's home directory.
 - The installer creates files that home-manager also wants to manage.
-  The backup extension on hopper moves them aside instead of failing the activation.
+  The backup extension on curie moves them aside instead of failing the activation.
 
 ## Updating
 
 There are two independent ways to move forward.
 `sudo aurora-update` bumps the `aurora` flake input, which also moves the kernel and nixpkgs, and then rebuilds.
-`task deploy:hopper` rebuilds from the current lock and never moves Aurora.
+`task deploy:curie` rebuilds from the current lock and never moves Aurora.
 
 ## Disk layout and growing the root partition
 
@@ -74,7 +74,7 @@ Check each item, because the repos are fully reproducible but local state is not
 - Browser state that is not synced, and anything else in `/home`.
 - Data that is safe because it lives elsewhere: secrets (agenix, in `nixos-secrets`), the KeePass database (WebDAV mount), Maestral content (re-syncs).
 
-Also keep the hopper host private key.
+Also keep the curie host private key.
 It is stored in KeePass as an attachment and is the only thing that lets a fresh install decrypt the agenix secrets.
 Its public half is already registered in `nixos-secrets`, so it does not change on a reinstall.
 
@@ -101,23 +101,23 @@ If not, connect to Wi-Fi first, because `nixos-config` is cloned over https from
 
 1. Check that `id -un` equals the name in `nixos-secrets/identities.nix`.
    If not, the install has to be redone, because the flake would configure a different user.
-2. Keep a copy of the factory config, and note anything custom in `owner.nix` (packages, services, `aurora.*` options), since it is not part of hopper yet:
+2. Keep a copy of the factory config, and note anything custom in `owner.nix` (packages, services, `aurora.*` options), since it is not part of curie yet:
    ```bash
    sudo cp -a /etc/nixos ~/etc-nixos-factory
    ```
 3. Install the host key.
-   Extract the attachment from KeePass to `~/hopper_host`, then:
+   Extract the attachment from KeePass to `~/curie_host`, then:
    ```bash
-   sudo install -m 600 -o root -g root ~/hopper_host /etc/ssh/ssh_host_ed25519_key
+   sudo install -m 600 -o root -g root ~/curie_host /etc/ssh/ssh_host_ed25519_key
    sudo ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key | sudo tee /etc/ssh/ssh_host_ed25519_key.pub
-   rm ~/hopper_host
+   rm ~/curie_host
    ```
-   The printed public key must equal the hopper entry in `nixos-secrets/pubkeys_attrset.nix` (ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOv03U4nvZWch0TL3HpHkTSWufVJc0BIDh4ebD9AhUPj...)
+   The printed public key must equal the curie entry in `nixos-secrets/pubkeys_attrset.nix` (ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOv03U4nvZWch0TL3HpHkTSWufVJc0BIDh4ebD9AhUPj...)
    Otherwise stop: agenix would silently decrypt nothing.
 4. Clone the repos: `nixos-config` over https, the other three from the bundles on the stick (`nixos-secrets` to `~/nixos-secrets`, `minerva_owl-setup` to `~/work/minerva/minerva_owl-setup`, `otto-mate` to `~/work/otto-mate`).
 5. The disk identities changed with the new install, so take over the real hardware config:
-   copy `/etc/nixos/machine.nix` to `hosts/hopper/machine.nix`.
-   Also check that the Aurora imports in `hosts/hopper/configuration.nix` still match the factory `/etc/nixos/flake.nix`.
+   copy `/etc/nixos/machine.nix` to `hosts/curie/machine.nix`.
+   Also check that the Aurora imports in `hosts/curie/configuration.nix` still match the factory `/etc/nixos/flake.nix`.
 6. Build first, activate later.
    The first build needs overrides because the private inputs cannot be fetched yet:
    ```bash
@@ -125,30 +125,30 @@ If not, connect to Wi-Fi first, because `nixos-config` is cloned over https from
      --override-input secrets path:$HOME/nixos-secrets \
      --override-input minerva_owl_setup path:$HOME/work/minerva/minerva_owl-setup \
      --override-input otto_mate path:$HOME/work/otto-mate"
-   nixos-rebuild build --flake .#hopper $OVERRIDES
+   nixos-rebuild build --flake .#curie $OVERRIDES
    ```
    Expect several GiB of downloads, so check `df -h /` before.
 7. Activate without touching the bootloader, and verify:
    ```bash
-   nixos-rebuild test --flake .#hopper --sudo $OVERRIDES
+   nixos-rebuild test --flake .#curie --sudo $OVERRIDES
    ```
    A reboot returns to the factory generation, because `test` changes neither GRUB nor Stage 2.
    `/run/agenix` must list the secrets, the home-manager service must be active, and `ssh -T git@github.com` must greet you.
    An empty `/run/agenix` means the host key from step 3 is wrong.
 8. Make it permanent and reboot:
    ```bash
-   nixos-rebuild switch --flake .#hopper --sudo $OVERRIDES
+   nixos-rebuild switch --flake .#curie --sudo $OVERRIDES
    ```
    `switch` installs the GRUB entry and arms a Stage 2 trial boot.
    After the reboot, check that the trial was committed: `journalctl -u aurora-stage2-commit -u aurora-stage2-guard`.
-9. From now on the ssh keys exist, so a plain `task deploy:hopper` works without overrides.
-   Commit and push `hosts/hopper/machine.nix`, and switch the git remote of the checkout to ssh.
+9. From now on the ssh keys exist, so a plain `task deploy:curie` works without overrides.
+   Commit and push `hosts/curie/machine.nix`, and switch the git remote of the checkout to ssh.
 
 ## Restoring personal state
 
 Restore `~/.local/share/opencode` from the stick with the logs excluded, then `chmod -R go-rwx` it, because FAT lost the permissions of the token files.
 Wipe the copy on the stick afterwards.
-Delete `~/etc-nixos-factory` once hopper has run fine for a few days.
+Delete `~/etc-nixos-factory` once curie has run fine for a few days.
 
 ## Rollback
 

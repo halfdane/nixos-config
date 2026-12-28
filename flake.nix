@@ -72,7 +72,7 @@
     };
 
     # Apple Silicon hardware stack (kernel, Mesa, firmware, Stage 2 updater)
-    # for hopper. Deliberately NOT following our nixpkgs: hopper builds on
+    # for curie. Deliberately NOT following our nixpkgs: curie builds on
     # aurora's own nixpkgs pin so the kernel and Mesa come from its binary cache.
     aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
   };
@@ -98,12 +98,12 @@
         inherit nixpkgs nixosModules homeModules disko agenix home-manager inputs;
       };
       hosts = {
-        curie = {
+        qemu = {
           platform = "aarch64-linux";
           specialArgs = { inherit inputs agenix; };
           extraHomeManagerModules = [ minerva_owl_setup.homeManagerModules.default ];
         };
-        hopper = {
+        curie = {
           platform = "aarch64-linux";
           username = (import "${inputs.secrets}/identities.nix").work.username;
           nixpkgs = inputs.aurora.inputs.nixpkgs;

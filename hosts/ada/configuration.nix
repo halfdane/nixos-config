@@ -99,8 +99,8 @@
       # Add peers here after running scripts/wg-add-peer to generate their keys.
       { name = "halfdane_phone"; publicKey = "68SZJsQGprLVTFya3vw/u611DCUPUMf2dEX1GJGkjX0="; ip = "10.100.0.3"; }
       { name = "tv_fritzbox"; publicKey = "dsmmCyBb+3By4OC4MHQOPiL/z0nOp5SnN85h8wR1Cz8="; ip = "10.100.0.4"; }
-      { name = "curie"; publicKey = "5Fj83zAxSWewFghe2VuoM7Nd++cFRUNyKcuPmoJZflY="; ip = "10.100.0.5"; }
-      { name = "hopper"; publicKey = "D4qmdqni9nK3/n8u+K4ZSr44kDIJURT1kuQEFp38e1w="; ip = "10.100.0.6"; }
+      { name = "qemu"; publicKey = "5Fj83zAxSWewFghe2VuoM7Nd++cFRUNyKcuPmoJZflY="; ip = "10.100.0.5"; }
+      { name = "curie"; publicKey = "D4qmdqni9nK3/n8u+K4ZSr44kDIJURT1kuQEFp38e1w="; ip = "10.100.0.6"; }
     ];
   };
 

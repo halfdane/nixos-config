@@ -8,7 +8,7 @@
 #   wg-add-peer <name> [tunnel-ip]
 #
 # Example:
-#   wg-add-peer hopper         # auto-assigns next available IP
+#   wg-add-peer curie         # auto-assigns next available IP
 #   wg-add-peer mama 10.100.0.10  # explicit IP (useful for reserving specific addresses)
 #
 # After running:

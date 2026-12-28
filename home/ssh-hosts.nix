@@ -9,7 +9,7 @@
         HostName = "10.100.0.1";
         User = "user";
       };
-      curie = {
+      qemu = {
         HostName = "192.168.64.8";
         User = "user";
       };

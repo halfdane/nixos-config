@@ -24,11 +24,11 @@ Allow it and tick "always".
 - **Package.**
   nixpkgs dropped `globalprotect-openconnect`, so `pkgs/globalprotect-openconnect.nix` builds the CLI from the release tarball.
   The tarball contains the openconnect submodules that the GitHub flake source lacks.
-  It is a Rust compile on hopper (aarch64) without a binary cache.
+  It is a Rust compile on curie (aarch64) without a binary cache.
   To bump: change `version` and `hash`, set `cargoHash = ""`, build, paste the reported hash.
 - **Two VPN modules.**
   `services.minerva-vpn` from `minerva_owl_setup` provides commands with the same names.
-  It stays disabled on hopper.
+  It stays disabled on curie.
 - **HIP report.**
   `nixos/globalprotect-openconnect/hipreport.sh` reports only facts it can read from the machine: OS, host, interfaces, nftables, LUKS state, and Defender only if `mdatp` exists.
 - **No desktop mode.**

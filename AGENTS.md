@@ -47,6 +47,6 @@ Do not restate option values or file lists that the code already shows.
 
 ## Deploy
 
-Deploy with `task` (default task = `deploy:hopper-local-owl`, i.e. hopper using
+Deploy with `task` (default task = `deploy:curie-local-owl`, i.e. curie using
 the local `minerva_owl-setup` and `otto-mate` checkouts). The "Git tree is dirty"
 warning during deploy is benign. See `Taskfile.yml`.
