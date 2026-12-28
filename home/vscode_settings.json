@@ -20,6 +20,6 @@
     "terminal.integrated.defaultProfile.linux": "zsh",
     "chat.viewSessions.orientation": "stacked",
     "editor.wordWrap": "bounded",
-    "files.trimTrailingWhitespace": true,
-    "git.autofetch": true
+    "git.autofetch": true,
+    "diffEditor.ignoreTrimWhitespace": false
   }
