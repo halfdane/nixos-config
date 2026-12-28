@@ -50,11 +50,11 @@
         "nuschtos-search": "nuschtos-search"
       },
       "locked": {
-        "lastModified": 1798350663,
-        "narHash": "sha256-rrVjsXAUrMsgCsFlHFID5mV+OMLw19UB7SW+P8lXFDo=",
+        "lastModified": 1798442417,
+        "narHash": "sha256-mMKdpHKyhkH4qLqsoeodwVHhtf+nXbnlvhLKXMcje1A=",
         "owner": "aurora-silicon",
         "repo": "nixos-aurora",
-        "rev": "13a5b03e770e3bd51beb3c3919c21cd64a90f99b",
+        "rev": "4a05d90e867741d115133961f9083e7c68670432",
         "type": "github"
       },
       "original": {
@@ -899,11 +899,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1798380319,
-        "narHash": "sha256-LCUbZHpjPbF6D378xbVdVQeYmAVM4vv/s/D4VI9cT38=",
+        "lastModified": 1798464994,
+        "narHash": "sha256-Iy81noaryqAWSqtaiLVli/5cf3VQak9rbArsE5xBg8Y=",
         "ref": "refs/heads/main",
-        "rev": "d3376e6940f90dc71916d1e92ac06402c8400314",
-        "revCount": 11,
+        "rev": "274c4258cf412251720520316074198ae4c20677",
+        "revCount": 12,
         "type": "git",
         "url": "ssh://git@github.com/halfdane/nixos-secrets.git"
       },
