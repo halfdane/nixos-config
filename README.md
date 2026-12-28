@@ -1,29 +1,22 @@
 # nixos-config
 
-NixOS flake for five machines.
+NixOS flake for my machines, built on Home Manager, disko and agenix.
 
-| Host | Role | Flake target |
-|------|------|-------------|
-| **ada** | x86_64 netcup VPS — runs all services | `.#ada` |
-| **hopper** | aarch64 MacBook (M4 Pro) running Aurora Silicon natively — main workstation, being evaluated as the replacement for curie | `.#hopper` |
-| **curie** | aarch64 NixOS VM (UTM) on the same MacBook — previous main workstation, kept as fallback while hopper is evaluated | `.#curie` |
-| **leguin** | x86_64 host | `.#leguin` |
-| **hamilton** | x86_64 Dell OptiPlex 3050 Micro - HTPC (replaces leguin) | `.#hamilton` |
+- **ada**: VPS that runs all services, and the WireGuard hub.
+- **hopper**: MacBook (Apple Silicon) running Aurora Silicon natively, the main workstation.
+- **curie**: the same workstation setup as a UTM/QEMU VM, kept as an example for virtualized use.
+- **leguin**, **hamilton**: home machines.
 
-## Deploy
+Each host lives in `hosts/<name>`, shared modules in `nixos/` and `home/`.
 
-```bash
-task                 # deploy to hopper with local owl-setup/otto-mate checkouts (the default task)
-task deploy:ada      # deploy to ada  (WireGuard must be active)
-task deploy:hopper   # deploy to hopper
-task deploy:curie    # deploy to curie (the VM)
-```
+## Usage
+
+`task --list` shows everything.
+`task` deploys hopper, `task deploy:<host>` deploys any host in the flake.
 
 ## Docs
 
-- [docs/architecture.md](docs/architecture.md) — network topology, services, how to access them
-- [docs/disaster-recovery.md](docs/disaster-recovery.md) — ada recovery, agenix secrets recovery
-- [docs/agenix-secrets.md](docs/agenix-secrets.md) — day-to-day secret management
-- [docs/hopper.md](docs/hopper.md) — Aurora Silicon install on the MacBook, bootstrap steps
-- [hosts/ada/DEPLOYMENT.md](hosts/ada/DEPLOYMENT.md) — ada-specific ops
-- [hosts/curie/DEPLOYMENT.md](hosts/curie/DEPLOYMENT.md) — curie-specific ops
+- [docs/architecture.md](docs/architecture.md): network, services, secrets
+- [docs/agenix-secrets.md](docs/agenix-secrets.md): day-to-day secret management
+- [docs/hopper.md](docs/hopper.md): Aurora Silicon on the MacBook
+- [docs/vpn.md](docs/vpn.md): work VPN

@@ -24,7 +24,7 @@ in
     enable = lib.mkEnableOption "todo.txt command line with a greeting in interactive shells";
     directory = lib.mkOption {
       type = lib.types.str;
-      default = "${config.home.homeDirectory}/utm/todo";
+      default = "${config.home.homeDirectory}/todo";
       description = "Directory that holds todo.txt and done.txt.";
     };
   };

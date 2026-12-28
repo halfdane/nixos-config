@@ -17,7 +17,7 @@ let
       # The actual WireGuard interface name, injected so the script never has
       # to hardcode it (the interface is "wg-server", not "wg0").
       export WG_IFACE="wg-server"
-      # Routing domains tell systemd-resolved (NixOS/curie) and wg-quick to
+      # Routing domains tell systemd-resolved (NixOS) and wg-quick to
       # send queries for these domains to the VPN DNS rather than the default
       # system DNS.  The tilde prefix (~) marks them as routing-only domains
       # (not added as search suffixes).  Without this, split-tunnel clients

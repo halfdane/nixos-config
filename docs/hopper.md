@@ -1,19 +1,7 @@
 # Hopper (Aurora Silicon on the MacBook)
 
 Hopper is NixOS running natively on the MacBook (M4 Pro), dual-booting next to macOS.
-It is the main workstation and the candidate to replace curie, the UTM VM on the same machine.
-
-## Status and exit criteria
-
-Curie stays untouched as the fallback until hopper has proven itself as a daily driver.
-The things that decide it are the ones a VM hid: suspend and resume, battery life, external displays, Thunderbolt, the physical keyboard (xremap), and Plasma scaling.
-
-Deleting curie:
-
-1. Remove `hosts/curie/`, the `curie` host and the `nixos-aarch64-widevine` input from `flake.nix`, the `curie` entry in `home/ssh-hosts.nix`, the `deploy:curie-local-owl` and `force_display_*` tasks, and the curie mentions in the README and docs.
-2. Remove the `curie` peer from ada and deploy ada.
-3. In `nixos-secrets`, drop `root@curie`, `tvollert@nixos` and `ada_vpn_curie`, then run `task rekey_secrets`.
-   Check first that hopper's host key or user key is a recipient, otherwise the rekey cannot decrypt.
+Curie (`hosts/curie`) is the same setup as a UTM/QEMU VM and serves as an example for running this config virtualized.
 
 ## Who owns what
 
@@ -72,7 +60,6 @@ Realistic options, in order of how much I would trust them:
 3. Move the trailing APFS partition and grow in place.
    Untested and the riskiest on a machine that also boots macOS.
 
-None of these has been tried yet, so treat the above as the plan to verify, not as a recipe.
 macOS cannot be removed completely: Aurora reads firmware and calibration from the installed Mac, and the Apple boot partitions must stay.
 Only the macOS data can shrink.
 Do the partitioning from macOS before running the Aurora Installer.

@@ -21,20 +21,6 @@ tasks:
       - task: deploy:hopper
         vars:
           FLAKE_INPUT_OVERRIDES: --override-input minerva_owl_setup path:{{.LOCAL_OWL}} --override-input otto_mate path:{{.LOCAL_OTTO_MATE}}
-  deploy:curie-local-owl:
-    desc: Deploy curie using the local minerva_owl-setup and otto-mate checkouts
-    vars:
-      LOCAL_OWL: "{{.HOME}}/work/minerva/minerva_owl-setup"
-      LOCAL_OTTO_MATE: "{{.HOME}}/work/otto-mate"
-    preconditions:
-      - sh: test -e {{.LOCAL_OWL}}/flake.nix
-        msg: "Local Owl checkout not found at {{.LOCAL_OWL}}"
-      - sh: test -e {{.LOCAL_OTTO_MATE}}/flake.nix
-        msg: "Local otto-mate checkout not found at {{.LOCAL_OTTO_MATE}}"
-    cmds:
-      - task: deploy:curie
-        vars:
-          FLAKE_INPUT_OVERRIDES: --override-input minerva_owl_setup path:{{.LOCAL_OWL}} --override-input otto_mate path:{{.LOCAL_OTTO_MATE}}
 
   deploy:* :
     desc: Deploy to a specific target
@@ -95,7 +81,7 @@ tasks:
 
   force_display_external:
     desc: >
-      Force the VM display to the external monitor's resolution (2560x1440, scale 1.25).
+      Curie (UTM VM) only: force the display to the external monitor's resolution (2560x1440, scale 1.25).
       Auto-detection (spice-vdagent) can't resize this KDE/Wayland guest and sometimes
       picks the wrong mode after a crash/restart — run this to correct it live.
     vars:
@@ -115,7 +101,7 @@ tasks:
 
   force_display_internal:
     desc: >
-      Force the VM display to the built-in laptop display's resolution (3024x1964, scale 2.0).
+      Curie (UTM VM) only: force the display to the built-in laptop display's resolution (3024x1964, scale 2.0).
       Auto-detection (spice-vdagent) can't resize this KDE/Wayland guest and sometimes
       picks the wrong mode after a crash/restart — run this to correct it live.
     vars:

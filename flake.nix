@@ -60,23 +60,16 @@
       flake = false;
     };
 
-    # Minerva team dev tooling (curie only). Fetched via the "github-otto-ec"
-    # SSH host alias (see hosts/curie/home.nix) instead of plain github.com:
-    # git's gitdir-based work/personal key switch doesn't apply here because
-    # Nix clones flake inputs into its own cache, not under ~/work/.
-   minerva_owl_setup = {
-     url = "git+ssh://git@github-otto-ec/otto-ec/minerva_owl-setup.git";
-     inputs.nixpkgs.follows = "nixpkgs";
-     inputs.home-manager.follows = "home-manager";
-   };
+    minerva_owl_setup = {
+      url = "git+ssh://git@github-otto-ec/otto-ec/minerva_owl-setup.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
 
-    # otto-mate CLI plus its opencode agent and skills (curie only). Private
-    # repo owned by the account behind the work key, hence the same SSH alias
-    # as minerva_owl_setup.
-   otto_mate = {
-     url = "git+ssh://git@github-otto-ec/TomVollerthun1337/otto-mate.git";
-     inputs.nixpkgs.follows = "nixpkgs";
-   };
+    otto_mate = {
+      url = "git+ssh://git@github-otto-ec/TomVollerthun1337/otto-mate.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Apple Silicon hardware stack (kernel, Mesa, firmware, Stage 2 updater)
     # for hopper. Deliberately NOT following our nixpkgs: hopper builds on
