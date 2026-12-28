@@ -23,6 +23,9 @@
 
   aurora.update.flake = "/home/${username}/nixos-config#${hostname}";
 
+  boot.loader.timeout = 5;
+  boot.loader.grub.timeoutStyle = "menu";
+
   age.secrets = {
     user-ssh-key = {
       file = "${inputs.secrets}/personal_ssh.age";
@@ -91,6 +94,7 @@
 
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
   environment.systemPackages = with pkgs; [
+    grub2_efi
     gst_all_1.gst-plugins-good
     gst_all_1.gst-plugins-bad
     gst_all_1.gst-plugins-ugly
