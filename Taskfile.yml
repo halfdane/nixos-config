@@ -231,7 +231,7 @@ tasks:
           echo
           echo "In the private nixos-secrets repo:"
           echo "  1. pubkeys_attrset.nix: add   {{.CONFIG_NAME}} = \"$HOST_KEY\";"
-          echo "  2. secrets.nix: add {{.CONFIG_NAME}} to the 'inherit (import ./pubkeys_attrset.nix)' list and to 'general'"
+          echo "  2. agenix-rules.nix: add {{.CONFIG_NAME}} to the 'inherit (import ./pubkeys_attrset.nix)' list and to 'general'"
           read -p "Hit enter when done " -r
       - task: rekey_secrets
       - task: _deploy

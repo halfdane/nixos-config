@@ -79,6 +79,6 @@ maestral status  # Verify
 | Issue | Fix |
 |-------|-----|
 | "Revoked" | Token invalidated (unlink/browser relink → re-extract (start from top)). |
-| No `/run/secrets/maestral` | Check `secrets.nix` - is the entry gone? |
+| No `/run/secrets/maestral` | Check `agenix-rules.nix` - is the entry gone? |
 | "Paused" | `maestral resume`. |
 | Daemon crashes | Logs: `journalctl --user -u maestral`. |
