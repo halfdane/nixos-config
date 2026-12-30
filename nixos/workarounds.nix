@@ -26,7 +26,31 @@
       # ADDED        - 2026-11-22
       kdePackages = lib.throwIf (prev.kdePackages ? komodo)
         "workarounds: nixpkgs now has kdePackages.komodo - remove the komodo overlay"
-        (prev.kdePackages.overrideScope (kfinal: _: {
+        (prev.kdePackages.overrideScope (kfinal: kprev: {
+
+          # WHAT         - plasma-desktop: replaces kcms/touchpad/forceclick.h with trackpad-kde/forceclick.h
+          #                from aurora-silicon/nixos-aurora PR #755 (bfc96ac), byte-identical, with the
+          #                @desktop@ placeholder filled with the store path of the header it replaces.
+          # WHY          - QStringLiteral stores UTF-16, so Nix's reference scanner drops
+          #                aurora-trackpad-desktop from the closure and the Force Touch group in the
+          #                Touchpad KCM is hidden (FailedToStart).
+          # REMOVE WHEN  - the aurora input contains PR #755. The store path lookup then finds no
+          #                QStringLiteral and fails the plasma-desktop build; delete this entry.
+          # ADDED        - 2026-12-30
+          plasma-desktop = kprev.plasma-desktop.overrideAttrs (old: {
+            preConfigure = (old.preConfigure or "") + ''
+              desktop=$(sed -n 's|.*QStringLiteral("\(/nix/store/[^"]*\)").*|\1|p' kcms/touchpad/forceclick.h)
+              [ -n "$desktop" ] || { echo "workarounds: no QStringLiteral store path in forceclick.h - PR #755 may be in the aurora input, remove the entry" >&2; exit 1; }
+              chmod u+w kcms/touchpad/forceclick.h
+              cp --no-preserve=mode ${final.fetchurl {
+                url = "https://raw.githubusercontent.com/aurora-silicon/nixos-aurora/bfc96acfe7dc11e73f5b895e4ca9894643438210/trackpad-kde/forceclick.h";
+                hash = "sha256-kWnRtAAsB1Hnjyuv/ijbJA3jultS2+Oxzub1pWDjkYs=";
+              }} kcms/touchpad/forceclick.h
+              chmod u+w kcms/touchpad/forceclick.h
+              substituteInPlace kcms/touchpad/forceclick.h --replace-fail @desktop@ "$desktop"
+            '';
+          });
+
           komodo = kfinal.mkKdeDerivation {
             pname = "komodo";
             version = "1.6.0-unstable-2026-12-03";
