@@ -9,5 +9,4 @@
   ./networking.nix
   ./storagebox.nix
   ./ssh.nix
-  ./globalprotect-openconnect.nix
 ]

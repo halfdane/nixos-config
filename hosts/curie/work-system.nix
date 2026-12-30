@@ -5,6 +5,7 @@ in
 {
   imports = [
     inputs.otto_nix.nixosModules.corporate-certificates
+    inputs.self.nixosModules.globalprotect-openconnect
   ];
 
   otto.features.corporateCertificates.enable = true;

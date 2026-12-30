@@ -20,7 +20,7 @@ let
           pkgs.util-linux
         ])
       ]
-      (builtins.readFile ./globalprotect-openconnect/hipreport.sh)
+      (builtins.readFile ./hipreport.sh)
   );
 
   hipReportWrapper = pkgs.writeShellScript "globalprotect-openconnect-hipreport" ''
@@ -94,8 +94,8 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.callPackage ../pkgs/globalprotect-openconnect.nix { };
-      defaultText = lib.literalExpression "pkgs.callPackage ../pkgs/globalprotect-openconnect.nix { }";
+      default = pkgs.callPackage ./_package.nix { };
+      defaultText = lib.literalExpression "pkgs.callPackage ./_package.nix { }";
       description = "The globalprotect-openconnect package providing gpclient and gpauth.";
     };
 

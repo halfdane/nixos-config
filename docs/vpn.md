@@ -22,12 +22,12 @@ Allow it and tick "always".
 ## Things worth knowing
 
 - **Package.**
-  nixpkgs dropped `globalprotect-openconnect`, so `pkgs/globalprotect-openconnect.nix` builds the CLI from the release tarball.
+  nixpkgs dropped `globalprotect-openconnect`, so `modules/features/globalprotect-openconnect/_package.nix` builds the CLI from the release tarball.
   The tarball contains the openconnect submodules that the GitHub flake source lacks.
   It is a Rust compile on curie (aarch64) without a binary cache.
   To bump: change `version` and `hash`, set `cargoHash = ""`, build, paste the reported hash.
 - **HIP report.**
-  `nixos/globalprotect-openconnect/hipreport.sh` reports only facts it can read from the machine: OS, host, interfaces, nftables, LUKS state, and Defender only if `mdatp` exists.
+  `modules/features/globalprotect-openconnect/hipreport.sh` reports only facts it can read from the machine: OS, host, interfaces, nftables, LUKS state, and Defender only if `mdatp` exists.
 - **No desktop mode.**
   Only the terminal commands exist, and root is obtained via `sudo`.
 - **DNS.**
