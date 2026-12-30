@@ -3,11 +3,11 @@ let
   workIdentity = (import "${inputs.secrets}/identities.nix").work;
 in
 {
-  # Work system-level config lives in the minerva_owl_setup flake input (see
-  # flake.nix).
   imports = [
-    inputs.minerva_owl_setup.nixosModules.certificates
+    inputs.otto_nix.nixosModules.corporate-certificates
   ];
+
+  otto.features.corporateCertificates.enable = true;
 
   programs.globalprotect-openconnect = {
     enable = true;

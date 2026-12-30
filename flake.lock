@@ -163,6 +163,24 @@
         "nixpkgs-lib": "nixpkgs-lib"
       },
       "locked": {
+        "lastModified": 1793576659,
+        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_2": {
+      "inputs": {
+        "nixpkgs-lib": "nixpkgs-lib_2"
+      },
+      "locked": {
         "lastModified": 1785627969,
         "narHash": "sha256-4dtXQk/NMePegK/nWp5NSeuZKLATItOq61lpEvmXqGw=",
         "owner": "hercules-ci",
@@ -365,6 +383,21 @@
         "type": "github"
       }
     },
+    "import-tree": {
+      "locked": {
+        "lastModified": 1788467110,
+        "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
+        "owner": "vic",
+        "repo": "import-tree",
+        "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vic",
+        "repo": "import-tree",
+        "type": "github"
+      }
+    },
     "ixx": {
       "inputs": {
         "flake-utils": [
@@ -436,17 +469,38 @@
         "tsuga-agent-plugins": "tsuga-agent-plugins"
       },
       "locked": {
-        "lastModified": 1798617808,
-        "narHash": "sha256-kwHTfCb4zkW9j3PnPbUgWwQNv1UxxZo5LN9bPHFfMkE=",
+        "lastModified": 1798622342,
+        "narHash": "sha256-yixREZUVbn9yNMd0ANoTUEN1mb8HR8PDrzbmfTbGcAw=",
         "ref": "refs/heads/main",
-        "rev": "0a787781e8f2c27a53f624e40312861aaf770597",
-        "revCount": 266,
+        "rev": "e0664d7180bc385b61239f92b193bbd4e9173072",
+        "revCount": 267,
         "type": "git",
         "url": "ssh://git@github-otto-ec/otto-ec/minerva_owl-setup.git"
       },
       "original": {
         "type": "git",
         "url": "ssh://git@github-otto-ec/otto-ec/minerva_owl-setup.git"
+      }
+    },
+    "nix-darwin": {
+      "inputs": {
+        "nixpkgs": [
+          "otto_nix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796097184,
+        "narHash": "sha256-ODt8fCTzG7Ijfja5S9j9Ea9Gle0XJrbeVRwuCG58ut8=",
+        "owner": "nix-darwin",
+        "repo": "nix-darwin",
+        "rev": "1722c669c27ac41528d73e4933f4bbede026f34b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-darwin",
+        "repo": "nix-darwin",
+        "type": "github"
       }
     },
     "nix-index-database": {
@@ -550,6 +604,21 @@
     },
     "nixpkgs-lib": {
       "locked": {
+        "lastModified": 1793504054,
+        "narHash": "sha256-ThkfL3D/FhCiZFc9+3BtxwuMmpuK+/bGtXCSo1+yVew=",
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "rev": "7851ba61fd862b277cb6a9cef37394bc18bb94e4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "type": "github"
+      }
+    },
+    "nixpkgs-lib_2": {
+      "locked": {
         "lastModified": 1785031560,
         "narHash": "sha256-OmshNvn2vupOFpYinLUu+1Dnpu4n7Q5N3ggGVNHpkUI=",
         "owner": "nix-community",
@@ -639,6 +708,32 @@
       "original": {
         "type": "git",
         "url": "ssh://git@github-otto-ec/TomVollerthun1337/otto-mate.git"
+      }
+    },
+    "otto_nix": {
+      "inputs": {
+        "flake-parts": "flake-parts",
+        "home-manager": [
+          "home-manager"
+        ],
+        "import-tree": "import-tree",
+        "nix-darwin": "nix-darwin",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797520125,
+        "narHash": "sha256-04zcLVrp7Lel/xwverkQpV66ixRs5RWKtUPlrCzgZqY=",
+        "ref": "refs/heads/main",
+        "rev": "80b7c230ffb9a8cd7f6f107e95a69686a60ff922",
+        "revCount": 26,
+        "type": "git",
+        "url": "ssh://git@github-otto-ec/otto-ec/otto_nix.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github-otto-ec/otto-ec/otto_nix.git"
       }
     },
     "plasma-manager": {
@@ -751,6 +846,7 @@
         "nixos-aarch64-widevine": "nixos-aarch64-widevine",
         "nixpkgs": "nixpkgs_3",
         "otto_mate": "otto_mate",
+        "otto_nix": "otto_nix",
         "plasma-manager": "plasma-manager",
         "prometheus-renderer": "prometheus-renderer",
         "secrets": "secrets",
@@ -1043,7 +1139,7 @@
     "xremap-flake": {
       "inputs": {
         "crane": "crane",
-        "flake-parts": "flake-parts",
+        "flake-parts": "flake-parts_2",
         "nixpkgs": [
           "nixpkgs"
         ],

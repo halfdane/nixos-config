@@ -66,6 +66,12 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    otto_nix = {
+      url = "git+ssh://git@github-otto-ec/otto-ec/otto_nix.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     otto_mate = {
       url = "git+ssh://git@github-otto-ec/TomVollerthun1337/otto-mate.git";
       inputs.nixpkgs.follows = "nixpkgs";
