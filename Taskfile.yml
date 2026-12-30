@@ -5,7 +5,7 @@ silent: true
 tasks:
   default:
     cmds:
-      - task: deploy:curie-local-owl
+      - task: deploy:curie
 
   deploy:curie:
     desc: Deploy curie
@@ -13,8 +13,8 @@ tasks:
       - task: _deploy
         vars: { TARGET: curie }
 
-  deploy:curie-local-owl:
-    desc: Deploy curie using the local minerva_owl-setup and otto-mate checkouts
+  deploy:curie-local:
+    desc: Deploy curie using local checkouts of dependencies
     vars:
       LOCAL_OWL: "{{.HOME}}/work/minerva/minerva_owl-setup"
       LOCAL_OTTO_MATE: "{{.HOME}}/work/otto-mate"

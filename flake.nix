@@ -3,6 +3,11 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    import-tree.url = "github:vic/import-tree";
     home-manager = {
         url = "github:nix-community/home-manager/master";
         inputs.nixpkgs.follows = "nixpkgs";
@@ -129,23 +134,29 @@
           specialArgs = { inherit inputs agenix; };
         };
       };
-    in {
-      packages = {
-        x86_64-linux.default = agenix.packages.x86_64-linux.default;
-        aarch64-linux.default = agenix.packages.aarch64-linux.default;
-      };
+    in
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [ (inputs.import-tree ./modules) ];
+      systems = [ "x86_64-linux" "aarch64-linux" ];
 
-      nixosConfigurations = nixpkgs.lib.mapAttrs (name: cfg:
-        mkHost {
-          hostname = name;
-          hostPlatform = cfg.platform;
-          nixpkgsInput = cfg.nixpkgs or nixpkgs;
-          specialArgs = cfg.specialArgs;
-          extraModules = [ ./hosts/${name}/configuration.nix ];
-          username = cfg.username or "user";
-          homeImports = [ ./hosts/${name}/home.nix inputs.agenix.homeManagerModules.default ];
-          extraHomeManagerModules = cfg.extraHomeManagerModules or [];
-        }
-      ) hosts;
+      flake = {
+        packages = {
+          x86_64-linux.default = agenix.packages.x86_64-linux.default;
+          aarch64-linux.default = agenix.packages.aarch64-linux.default;
+        };
+
+        nixosConfigurations = nixpkgs.lib.mapAttrs (name: cfg:
+          mkHost {
+            hostname = name;
+            hostPlatform = cfg.platform;
+            nixpkgsInput = cfg.nixpkgs or nixpkgs;
+            specialArgs = cfg.specialArgs;
+            extraModules = [ ./hosts/${name}/configuration.nix ];
+            username = cfg.username or "user";
+            homeImports = [ ./hosts/${name}/home.nix inputs.agenix.homeManagerModules.default ];
+            extraHomeManagerModules = cfg.extraHomeManagerModules or [];
+          }
+        ) hosts;
+      };
     };
 }

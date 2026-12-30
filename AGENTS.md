@@ -26,6 +26,24 @@ Steps to add a new home feature:
 3. Enable it on the relevant host(s) with `programs.<name>.enable = true;` next to
    the other `programs.*.enable` lines in `hosts/<host>/home.nix`.
 
+## Dendritic modules (`modules/`)
+
+Features that are migrated to the dendritic pattern live in `modules/` and are not listed in `nixos/default.nix` or `home/default.nix`.
+`flake.nix` discovers every `.nix` file under `modules/` with import-tree and treats it as a flake-parts module.
+Files and directories starting with `_` are skipped; use them for plain modules, packages, and helpers.
+A feature directory holds everything about the feature: the flake-parts wrapper, the plain module, the package, and scripts.
+The wrapper publishes the module as `flake.modules.nixos.<name>` (or `homeManager`), available as `inputs.self.nixosModules.<name>`.
+Hosts import only the features they use, from their own `hosts/<host>/*.nix`, and still enable them with the feature's `enable` option.
+Do not add migrated features to the legacy lists.
+
+Steps to migrate or add a feature:
+
+1. Create `modules/features/<name>/<name>.nix` containing `{ flake.modules.nixos.<name> = import ./_module.nix; }`.
+2. Put the plain module in `_module.nix` and keep its option names stable.
+3. Import `inputs.self.nixosModules.<name>` in the hosts that need it.
+4. Compare `nix eval` of `config.system.build.toplevel.drvPath` for every host before and after.
+   Hosts that do not use the feature must be identical; for the others, only the module order may change.
+
 ## Editable-via-repo files (`mkOutOfStoreSymlink`)
 
 For config that the user edits frequently and wants to take effect **without a
