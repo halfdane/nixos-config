@@ -29,6 +29,12 @@ tasks:
           TARGET: curie
           FLAKE_INPUT_OVERRIDES: --override-input minerva_owl_setup path:{{.LOCAL_OWL}} --override-input otto_mate path:{{.LOCAL_OTTO_MATE}}
 
+  test_deploy:curie:
+    desc: Activate curie without making it the boot default (rebooting returns to the previous generation)
+    cmds:
+      - task: _deploy
+        vars: { TARGET: curie, ACTION: test }
+
   deploy:qemu:
     desc: Deploy qemu (locally, from inside the VM)
     cmds:
@@ -59,7 +65,7 @@ tasks:
       TARGET_HOST: '{{.TARGET_HOST | default .TARGET}}'
       HOSTNAME:
         sh: hostname
-      NIX_REBUILD_CMD: nixos-rebuild switch --flake .#{{.TARGET}} --print-build-logs --no-reexec {{.FLAKE_INPUT_OVERRIDES | default ""}} --sudo
+      NIX_REBUILD_CMD: nixos-rebuild {{.ACTION | default "switch"}} --flake .#{{.TARGET}} --print-build-logs --no-reexec {{.FLAKE_INPUT_OVERRIDES | default ""}} --sudo
     cmds:
       - cmd: echo "    Deploying .#{{.TARGET}} locally (this machine is {{.HOSTNAME}})..."
         if: '{{eq .TARGET_HOST .HOSTNAME}}'
