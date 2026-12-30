@@ -4,7 +4,6 @@ set -u
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 addon=$script_dir/otto-mate.sh
 guide=$script_dir/otto-mate-guide.md
-wrapper=$script_dir/todo-wrapper.sh
 
 for constant in MAX_SINCE_DAYS; do
     eval "$(grep "^$constant=" "$addon")"
@@ -164,17 +163,6 @@ new_case
 printf 'Keep me\n' > "$todo_dir/todo.txt"
 todo otto-mate finish > /dev/null
 assert_equals "finish leaves todo.txt alone" "$(cat "$todo_dir/todo.txt")" "Keep me"
-
-new_case
-printf 'Open item +retro\n' > "$todo_dir/todo.txt"
-bare_output=$(TODOTXT_CFG_FILE=$config bash "$wrapper")
-assert_equals "bare todo prints the hint above the list" "$(printf '%s\n' "$bare_output" | sed -n 1,2p)" \
-    "$(printf 'For agents extracting todos from Microsoft 365: todo otto-mate help\nAll commands: todo -h')"
-assert_equals "bare todo prints the list after the hint" "$(printf '%s\n' "$bare_output" | sed -n 3p)" "1 Open item +retro"
-
-new_case
-printf 'Open item\n' > "$todo_dir/todo.txt"
-assert_equals "todo with arguments prints no hint" "$(TODOTXT_CFG_FILE=$config bash "$wrapper" ls | sed -n 1p)" "1 Open item"
 
 new_case
 assert_equals "todo -h lists the add-on" "$(todo -h | grep -c 'otto-mate help')" "1"

@@ -10,13 +10,7 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ package ];
 
-    programs.zsh.shellAliases = {
-      otto = "opencode mini --agent otto-mate --model github-copilot/claude-sonnet-5.5";
-      otto-todos = "opencode mini --agent otto-mate --model github-copilot/claude-sonnet-5.5 --prompt \"$(cat ~/.config/opencode/otto-todos.md)\"";
-    };
-
-    xdg.configFile."opencode/otto-todos.md".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config/home/otto_mate_todos.md";
+    programs.zsh.shellAliases.otto = "opencode mini --agent otto-mate --model github-copilot/claude-sonnet-5.5";
 
     xdg.configFile."opencode/agents" = {
       source = "${shared}/agents";

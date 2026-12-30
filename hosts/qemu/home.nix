@@ -3,6 +3,12 @@ let
   gitId = import "${inputs.secrets}/identities.nix";
 in
 {
+  imports = [
+    inputs.self.homeModules.todo
+    inputs.self.homeModules.otto-mate
+    inputs.self.homeModules.otto-mate-todos
+  ];
+
   age = {
     identityPaths = [ "/run/agenix/user-ssh-key" ];
     secrets = {
@@ -75,6 +81,7 @@ in
   };
   programs.komodo.enable = true;
   programs.otto_mate.enable = true;
+  programs.otto_mate.todos.enable = true;
   programs.backpass.enable = true;
   programs.minerva.enable = true;
   programs.minerva.updateNotifier.enable = true;

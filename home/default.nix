@@ -10,8 +10,6 @@
   ./agents.nix
   ./lazyvim.nix
   ./fonts.nix
-  ./todo.nix
   ./komodo.nix
-  ./otto_mate.nix
   ./backpass.nix
 ]
