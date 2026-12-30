@@ -32,9 +32,12 @@ Features that are migrated to the dendritic pattern live in `modules/` and are n
 `flake.nix` discovers every `.nix` file under `modules/` with import-tree and treats it as a flake-parts module.
 Files and directories starting with `_` are skipped; use them for plain modules, packages, and helpers.
 A feature directory holds everything about the feature: the flake-parts wrapper, the plain module, the package, and scripts.
-The wrapper publishes the module as `flake.modules.nixos.<name>` (or `homeManager`), available as `inputs.self.nixosModules.<name>`.
-Hosts import only the features they use, from their own `hosts/<host>/*.nix`, and still enable them with the feature's `enable` option.
+The wrapper publishes the module as `flake.modules.nixos.<name>` or `flake.modules.homeManager.<name>`, available as `inputs.self.nixosModules.<name>` and `inputs.self.homeModules.<name>`.
+Hosts import only the features they use, from their own `hosts/<host>/*.nix` (Home Manager features from `home.nix`), and still enable them with the feature's `enable` option.
 Do not add migrated features to the legacy lists.
+A feature that extends another feature does so through an option of the other feature, for example `programs.todo.actions`, and asserts that the other feature is enabled.
+Tests of a feature are `perSystem.checks` in its wrapper, run with `task test` or `nix flake check`.
+Scripts under test are copied into the sandbox and need `chmod +x` and `patchShebangs` there.
 
 Steps to migrate or add a feature:
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 if (( $# == 0 )); then
-    echo "For agents extracting todos from Microsoft 365: todo otto-mate help"
+    [[ -z ${TODO_HINTS:-} ]] || printf '%s\n' "$TODO_HINTS"
     echo "All commands: todo -h"
     set -- ls
 fi

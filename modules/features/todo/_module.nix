@@ -3,19 +3,19 @@ let
   cfg = config.programs.todo;
   configFile = "${config.xdg.configHome}/todo/config";
   todoCommand = pkgs.runCommand "todo-command" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
-    install -Dm755 ${./todo/todo-wrapper.sh} $out/bin/todo
+    install -Dm755 ${./todo-wrapper.sh} $out/bin/todo
     patchShebangs $out/bin/todo
     wrapProgram $out/bin/todo \
       --set TODOTXT_CFG_FILE ${configFile} \
+      --set TODO_HINTS ${lib.escapeShellArg (lib.concatStringsSep "\n" cfg.hints)} \
       --prefix PATH : ${pkgs.todo-txt-cli}/bin
   '';
-  todoActions = pkgs.runCommand "todo-actions" { } ''
-    install -Dm755 ${./todo/otto-mate.sh} $out/otto-mate/otto-mate
-    install -Dm644 ${./todo/otto-mate-guide.md} $out/otto-mate/otto-mate-guide.md
-    patchShebangs $out/otto-mate/otto-mate
-  '';
+  todoActions = pkgs.symlinkJoin {
+    name = "todo-actions";
+    paths = cfg.actions;
+  };
   greeting = pkgs.runCommand "todo-greeting" { } ''
-    install -Dm755 ${./todo/greeting.sh} $out/bin/todo-greeting
+    install -Dm755 ${./greeting.sh} $out/bin/todo-greeting
     patchShebangs $out/bin/todo-greeting
   '';
 in
@@ -26,6 +26,16 @@ in
       type = lib.types.str;
       default = "${config.home.homeDirectory}/todo";
       description = "Directory that holds todo.txt and done.txt.";
+    };
+    actions = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = [ ];
+      description = "Packages that provide todo.sh actions as <name>/<name>; they are merged into TODO_ACTIONS_DIR.";
+    };
+    hints = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Lines that a bare `todo` prints above the list, before the pointer to `todo -h`.";
     };
   };
 

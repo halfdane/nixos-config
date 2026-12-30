@@ -78,10 +78,12 @@ tasks:
       - echo "Deployment of .#{{.TARGET}} completed."
 
   test:
-    desc: Run tests
+    desc: Run the flake checks (todo and otto-mate tests)
+    vars:
+      SYSTEM:
+        sh: nix eval --raw --impure --expr builtins.currentSystem
     cmds:
-      - bash home/todo/greeting.test.sh
-      - bash home/todo/otto-mate.test.sh
+      - nix build --no-link --print-build-logs .#checks.{{.SYSTEM}}.todo-greeting .#checks.{{.SYSTEM}}.todo-wrapper .#checks.{{.SYSTEM}}.otto-mate-todos
 
   update:
     desc: Full system update
